@@ -138,8 +138,8 @@ function infoOptionsForJenis(jenis, prefix='') {
 function infoLabel(key) {
   const map = {
     login_google: 'Login Google',
-    login_bind_pemulihan: 'Login BIND Pemulihan',
-    login_google_pemulihan: 'Login Google + Pemulihan',
+    login_bind_pemulihan: 'Login BIND',
+    login_google_pemulihan: 'Login Google + Bind',
     login_moonton: 'Login Moonton',
     login_moncos: 'Login MONKOS'
   };
