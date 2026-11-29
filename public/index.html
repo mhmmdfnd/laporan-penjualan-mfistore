@@ -830,24 +830,252 @@ body.dark-mode .table tr:hover td.account-info-cell,body.dark-mode .table tr:hov
 
 </style>
 
-<style id="v10-biaya-toko-fix">
-/* V10 - Biaya Lain-lain per Toko */
-#expenses .expense-form-card{background:#081525!important;border:1px solid #234667!important;border-radius:12px!important;padding:16px!important}
-#expenses .expense-form-card .field label{color:#e8f4ff!important;font-weight:900!important;letter-spacing:.35px!important;text-shadow:0 1px 3px rgba(0,0,0,.65)!important}
-#expenses .expense-form-card .field label::after{color:#72c9ff!important}
-#expenses .expense-form-card .field input,#expenses .expense-form-card .field select{background:#f8fbff!important;color:#142238!important;border:1px solid #8ca8c4!important}
-#expenses .expense-form-card .field input::placeholder{color:#657b92!important;opacity:1!important}
-#expenses .expense-store-help{display:block;margin-top:5px;color:#9fc9ed!important;font-size:10px!important;font-weight:700!important}
-#expenses .expense-filter-title{color:#dceeff!important;font-weight:900!important}
-#expenses .expense-filter-title label{color:#dceeff!important}
-#expenses .expense-table th{background:#102b4a!important;color:#dff2ff!important}
-#expenses .expense-table td{background:#081525!important;color:#d9e9f8!important;border-color:#1e3b5a!important}
-#expenses .expense-table td.keterangan-cell{color:#e8f4ff!important;background:#091b30!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;line-height:1.5!important}
-#expenses .expense-table td.store-cell{color:#9ed7ff!important;font-weight:900!important;white-space:nowrap!important}
-#expenses .expense-total-bar{background:#071323!important;color:#d9ecff!important}
-#expenses .expense-total-bar strong{color:#ff7185!important}
-#report .report-store-filter label{color:#dceeff!important;font-weight:900!important}
-#report .report-store-filter select{font-weight:800!important}
+<style id="mfi-mobile-polish-v12">
+/* ===== MOBILE POLISH V12 — VISUAL & RESPONSIVE ONLY (NO JS/ID/MENU CHANGES) ===== */
+@media (max-width: 768px) {
+  /* 1. Header Atas: Rapi, proporsional, & tidak memenuhi layar */
+  .top {
+    position: relative !important;
+    top: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 12px 14px !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+  .brand {
+    width: 100% !important;
+    justify-content: flex-start !important;
+  }
+  .brand h1 {
+    font-size: 15px !important;
+    max-width: none !important;
+  }
+  .brand small {
+    display: block !important;
+    font-size: 9px !important;
+  }
+  .actions {
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 6px !important;
+    width: 100% !important;
+  }
+  .actions .btn {
+    padding: 9px 4px !important;
+    font-size: 11px !important;
+    min-height: 36px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+  }
+  /* Tampilkan kembali teks tombol aksi secara ringkas di HP */
+  .actions .btn span {
+    display: inline !important;
+    font-size: 10px !important;
+  }
+
+  /* 2. Navigasi Tab: Selaras dengan tema Dark Navy & tidak menumpuk saat scroll */
+  .app-shell {
+    display: block !important;
+    width: 100% !important;
+    padding: 10px !important;
+    margin: 0 !important;
+  }
+  .sidebar {
+    position: relative !important;
+    top: auto !important;
+    width: 100% !important;
+    padding: 8px !important;
+    margin-bottom: 12px !important;
+    background: #081629 !important;
+    border: 1px solid #1e3a5f !important;
+    border-radius: 12px !important;
+  }
+  .tabs {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  .tabs:before {
+    display: none !important;
+  }
+  .tab {
+    background: #0d213b !important;
+    color: #cbd5e1 !important;
+    border: 1px solid #1e3a5f !important;
+    border-radius: 9px !important;
+    padding: 10px 8px !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    min-height: 40px !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .tab.active {
+    background: linear-gradient(135deg, #1677e8, #00a8e8) !important;
+    color: #ffffff !important;
+    border-color: #38bdf8 !important;
+    box-shadow: 0 4px 12px rgba(22, 119, 232, 0.35) !important;
+  }
+  .tab.active:after {
+    display: none !important;
+  }
+
+  /* 3. Kartu Ringkasan Atas (Total Akun Tersedia) */
+  #inventoryAvailableSummary {
+    grid-template-columns: 1fr !important;
+    padding: 12px !important;
+    gap: 10px !important;
+  }
+
+  /* 4. Toolbar Filter Data Penjualan: Susunan Rapi 2 Kolom */
+  .toolbar {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px !important;
+    padding: 10px !important;
+  }
+  .toolbar .search {
+    grid-column: 1 / -1 !important;
+    height: 40px !important;
+    font-size: 13px !important;
+  }
+  .toolbar select,
+  .toolbar input[type="date"] {
+    height: 38px !important;
+    font-size: 12px !important;
+    background: #09182b !important;
+    color: #e2e8f0 !important;
+    border: 1px solid #294464 !important;
+  }
+  .toolbar label {
+    color: #94a3b8 !important;
+    font-size: 11px !important;
+  }
+  .toolbar .btn.dark {
+    grid-column: 1 / -1 !important;
+    height: 38px !important;
+  }
+
+  /* 5. Laporan & Keuntungan: Paksa Grid 2 Kolom (Override inline style 4 kolom) */
+  #report .report-filter {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+    padding: 12px !important;
+  }
+  #report .date-box {
+    width: 100% !important;
+  }
+  #report .date-row {
+    grid-template-columns: 110px 1fr !important;
+  }
+  #report .report-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    padding: 12px !important;
+  }
+  #report .summary-item {
+    min-height: 92px !important;
+    padding: 10px 8px !important;
+  }
+  #report .summary-item > div:first-child {
+    font-size: 10px !important;
+  }
+  #report .summary-value {
+    font-size: 15px !important;
+  }
+
+  /* 6. Filter Total Akun & Kartu Inventory di Laporan */
+  #report .inventory-filter {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+    padding: 0 12px 12px !important;
+  }
+  #report .inventory-summary {
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+    padding: 0 12px 12px !important;
+  }
+  #report .inventory-card {
+    min-height: 66px !important;
+    padding: 12px 14px !important;
+  }
+  #report .inventory-card .inventory-value {
+    font-size: 20px !important;
+  }
+
+  /* 7. Menu Toko, Pengaturan, Biaya, & User */
+  #toko > div:last-child {
+    padding: 12px !important;
+  }
+  #newTokoNama {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+  #toko > div:last-child > div:first-child > div {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+  #toko > div:last-child > div:first-child .btn {
+    width: 100% !important;
+  }
+  .settings-premium,
+  .user-manager {
+    padding: 12px !important;
+  }
+  .settings-cards-premium,
+  .user-form-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* 8. Modal Input & Penjualan: Tombol Tutup & Simpan Mudah Dijangkau */
+  .modal-overlay {
+    padding: 0 !important;
+  }
+  .modal-box {
+    width: 100vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    border-radius: 0 !important;
+  }
+  .modal-box .head {
+    padding: 12px 14px !important;
+    align-items: center !important;
+  }
+  .modal-box .head .btn {
+    width: auto !important;
+    min-height: 36px !important;
+    padding: 6px 12px !important;
+  }
+  .modal-box .field input,
+  .modal-box .field select,
+  .modal-box .field textarea {
+    background: #09182b !important;
+    color: #f1f5f9 !important;
+    border: 1px solid #2a4a6e !important;
+    font-size: 14px !important;
+  }
+}
+
+/* Layar HP sangat kecil (< 400px) */
+@media (max-width: 400px) {
+  .actions {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+  #report .report-summary {
+    grid-template-columns: 1fr !important;
+  }
+}
 </style>
 </head>
 <body>
