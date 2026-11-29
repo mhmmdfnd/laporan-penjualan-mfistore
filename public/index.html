@@ -1,0 +1,1289 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="mfi-build" content="V10-biaya-per-toko">
+<title>Laporan Penjualan Akun</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#eef2f7;color:#15202b}
+button,input,select,textarea{font:inherit}.hidden{display:none!important}.modal-overlay{position:fixed;inset:0;background:#0008;z-index:100;display:grid;place-items:center;padding:20px}.modal-box{width:min(1500px,98vw);max-height:94vh;overflow:auto;background:#fff;border-radius:10px;box-shadow:0 20px 70px #0008}.modal-box .head{position:sticky;top:0;z-index:2}.modal-box .form{background:#fff}.modal-box .formactions{position:sticky;bottom:0;background:#fff;padding:10px 0;margin:0}
+.login{min-height:100vh;display:grid;place-items:center;background:linear-gradient(135deg,#071727,#35506f)}
+.loginbox{width:min(410px,92%);background:#fff;border-radius:14px;padding:30px;box-shadow:0 20px 60px #0005}.loginbox h1{margin:0 0 7px}.loginbox p{color:#68778a;font-size:13px}.loginbox input{width:100%;padding:12px;margin:7px 0;border:1px solid #c5ced8;border-radius:8px}
+.top{background:#0b1b2b;color:#fff;padding:15px 22px;display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;z-index:20}.brand{display:flex;gap:11px;align-items:center}.brand h1{font-size:20px;margin:0}.brand small{color:#b8c5d3}.actions{display:flex;gap:7px;flex-wrap:wrap}
+.btn{border:0;border-radius:7px;padding:9px 13px;font-weight:700;cursor:pointer}.blue{background:#1677e8;color:#fff}.green{background:#159447;color:#fff}.red{background:#dc2626;color:#fff}.light{background:#fff;color:#15202b}.dark{background:#20374e;color:#fff}
+.wrap{max-width:1800px;margin:auto;padding:16px}.cards{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:13px}.card{background:#fff;border:1px solid #ccd5df;border-radius:9px;padding:13px}.label{font-size:11px;color:#657487}.value{font-size:22px;font-weight:800;margin-top:5px}
+.tabs{display:flex;gap:6px;margin-bottom:12px}.tab{border:1px solid #c4cfdb;background:#dce5ee;border-radius:7px;padding:10px 14px;font-weight:700;cursor:pointer}.tab.active{background:#0b1b2b;color:#fff}
+.panel{background:#fff;border:1px solid #ccd5df;border-radius:9px;overflow:hidden;margin-bottom:14px}.head{padding:13px 16px;background:linear-gradient(90deg,#0b1b2b,#7585a4);color:#fff;display:flex;justify-content:space-between;align-items:center}.head h2{margin:0;font-size:16px}.toolbar{padding:10px;display:flex;gap:7px;flex-wrap:wrap;background:#f8fafc;border-bottom:1px solid #d3dbe4}.search{flex:1;min-width:270px;padding:10px;border:1px solid #bcc8d4;border-radius:7px}.toolbar select{padding:10px;border:1px solid #bcc8d4;border-radius:7px;background:#fff}
+.tablewrap{overflow:auto;max-height:67vh}.table{border-collapse:collapse;width:100%;min-width:1700px;font-size:11px}.table th{position:sticky;top:0;background:#13283c;color:#fff;padding:8px 6px;border:1px solid #405267;white-space:nowrap}.table th.y{background:#ffe900;color:#111}.table td{border:1px solid #c1cad3;padding:6px;vertical-align:middle;background:#fff}.table tr:hover td{background:#f5faff}.money{text-align:right;white-space:nowrap}.status{display:inline-block;padding:4px 8px;border-radius:12px;color:#fff;font-weight:800}.sold{background:#16813d}.avail{background:#64748b}.hb{background:#dc2626}.hackback-action{display:inline-flex;align-items:center;gap:4px;margin-left:4px;padding:4px 6px;border:1px solid #fca5a5;border-radius:6px;background:#fff1f2;color:#991b1b;font-weight:800;font-size:10px;cursor:pointer}.hackback-action input{margin:0}.mini{padding:5px 7px;font-size:10px}
+.form{padding:15px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}.field label{font-size:11px;font-weight:700;display:block;margin-bottom:4px}.field input,.field select,.field textarea{width:100%;padding:9px;border:1px solid #bdc8d4;border-radius:7px}.field textarea{min-height:75px}.span2{grid-column:span 2}.span4{grid-column:span 4}.formactions{margin-top:12px;display:flex;gap:7px}
+.code-builder{display:flex;align-items:stretch}.code-builder span{display:flex;align-items:center;padding:0 12px;background:#13283c;color:#fff;font-weight:900;border:1px solid #13283c;border-radius:7px 0 0 7px;min-width:58px;justify-content:center}.code-builder input{border-radius:0 7px 7px 0!important}.backup-grid{display:grid;grid-template-columns:repeat(2,minmax(180px,1fr));gap:7px;margin-top:6px}.backup-item{display:flex;align-items:center;gap:7px}.backup-item span{width:24px;font-size:11px;font-weight:800;color:#475569}.backup-item input{flex:1}.backup-list{font-size:11px;line-height:1.5}.metric-page .toolbar label{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700}.metric-page .toolbar input{padding:9px;border:1px solid #bcc8d4;border-radius:7px}.metric-big{padding:20px 16px;font-size:32px;font-weight:900;background:#f8fafc;border-bottom:1px solid #d3dbe4}.metric-note{padding:10px 16px;color:#64748b;font-size:12px;border-bottom:1px solid #d3dbe4}.month{width:100%;border-collapse:collapse}.month th,.month td{padding:8px;border:1px solid #d2d9e0;text-align:left}.month th{background:#edf2f7}
+@media(max-width:1000px){.cards{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr 1fr}.span4{grid-column:span 2}.span2{grid-column:span 2}}
+@media(max-width:600px){.cards{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.span2,.span4{grid-column:span 1}.top{align-items:flex-start;flex-direction:column}}
+
+.report-title{padding:14px 18px;background:linear-gradient(90deg,#0b1b2b,#7d8ca9);color:#fff}.report-title h2{margin:0;font-size:17px}.report-title small{font-size:11px;opacity:.9}.report-filter{display:grid;grid-template-columns:minmax(300px,390px) 120px 1fr auto;gap:10px;align-items:center;padding:14px;background:#eef2f6;border-bottom:1px solid #cdd6df}.date-box{border:1px solid #9caabc;background:#fff}.date-row{display:grid;grid-template-columns:125px 1fr;align-items:center;border-bottom:1px solid #9caabc}.date-row:last-child{border-bottom:0}.date-row span{background:#0b1b2b;color:#fff;font-weight:800;font-size:11px;padding:10px 7px}.date-row input{border:0;padding:9px;font-weight:700;width:100%}.date-note{font-size:11px;font-style:italic;line-height:1.35}.report-summary{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));padding:12px;margin-top:10px;gap:8px;align-items:stretch}.summary-item{border:1px solid #84909d;min-height:88px;text-align:center;display:flex;flex-direction:column;justify-content:center;min-width:0}.summary-label{font-size:10px;line-height:1.25;font-weight:900;padding:7px 5px;min-height:30px;display:flex;align-items:center;justify-content:center}.summary-label span{font-weight:700;font-size:8px}.summary-value{font-size:15px;font-weight:900;padding:8px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.summary-note{display:block;font-size:8px;font-weight:700;color:#64748b;padding:0 4px 6px;line-height:1.25}.inventory-filter{display:grid;grid-template-columns:1fr 1fr 170px 170px auto;gap:10px;align-items:end;padding:0 12px 10px}.inventory-filter label{display:block;font-size:10px;font-weight:900;color:#8fb0d0;margin-bottom:5px}.inventory-filter select,.inventory-filter input{width:100%;box-sizing:border-box;padding:10px;border:1px solid #29496b;border-radius:8px;background:#0b1c31;color:#fff;font-weight:700}.inventory-filter input::-webkit-calendar-picker-indicator{filter:invert(1)}.inventory-filter .btn{height:40px}.inventory-filter-note{grid-column:1/-1;font-size:10px;color:#6785a5;margin-top:-2px}.inventory-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0 12px 12px}.inventory-card{min-height:78px;border:1px solid #244363;border-radius:10px;background:linear-gradient(145deg,#0b1c31,#0d2139);display:flex;align-items:center;justify-content:space-between;padding:12px 16px;box-sizing:border-box;box-shadow:0 4px 14px rgba(0,0,0,.12)}.inventory-card .inventory-title{font-size:10px;font-weight:900;color:#8fb0d0;text-transform:uppercase;letter-spacing:.35px}.inventory-card .inventory-sub{font-size:8px;color:#6785a5;margin-top:3px}.inventory-card .inventory-value{font-size:23px;font-weight:900;color:#fff;line-height:1}.inventory-card.available{border-color:#245b68}.inventory-card.hb{border-color:#65334a}.inventory-card.sold{border-color:#285b87}.summary-item.modal{background:#f7f7f7}.summary-item.pot{background:#f1c9ca}.summary-item.omzet{background:#b9d6ae}.summary-item.gross{background:#d9e9d3}.summary-item.net{background:#dcebd7}.report-info{display:flex;justify-content:space-between;padding:10px 12px;font-size:11px}.monthly-head{padding:11px 14px;background:#0b1b2b;color:#fff;display:flex;justify-content:space-between;align-items:center}.monthly-head h3{margin:0;font-size:14px}.monthly-head small{opacity:.85}.monthly-wrap{overflow:auto}.month{min-width:900px}.month th{text-align:center;background:#dbe3ec;color:#142131;font-size:11px}.month td{text-align:right}.month td:first-child{text-align:left;font-weight:700}@media(max-width:1100px){.report-summary{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:700px){.report-summary{grid-template-columns:1fr 1fr}.inventory-summary{grid-template-columns:1fr}.inventory-filter{grid-template-columns:1fr}}@media(max-width:900px){.report-filter{grid-template-columns:1fr}.report-summary{grid-template-columns:1fr 1fr}.report-info{flex-direction:column;gap:5px}}.money-input{font-variant-numeric:tabular-nums;font-weight:700}.report-detail-wrap{overflow:auto;padding:0 10px 14px}.report-detail{min-width:1500px}.report-detail th{position:sticky;top:0;background:#dbe3ec;color:#142131;font-size:10px;white-space:nowrap}.report-detail td{font-size:10px;vertical-align:top}.report-detail .money{white-space:nowrap}.report-detail .info-cell{white-space:pre-line;min-width:220px}.report-detail .codes{white-space:pre-line;min-width:120px;font-family:monospace}.backup-codes-cell{min-width:145px;white-space:normal;line-height:1.55;font-family:monospace}.backup-codes-cell div{display:block}.backup-codes-cell span{display:inline-block;width:18px;color:#64748b;font-family:Arial,sans-serif;font-size:10px}
+.bukti-select{border:1px solid #cbd5e1;border-radius:7px;padding:5px 7px;font-weight:800;font-size:11px;cursor:pointer;min-width:125px}.bukti-select.belum{background:#fee2e2;color:#991b1b}.bukti-select.screenshot{background:#fef3c7;color:#92400e}.bukti-select.upload{background:#dcfce7;color:#166534}.bukti-dot{font-size:12px}
+
+/* ===== PREMIUM UI 5.0 ===== */
+:root{--bg:#f4f7fb;--surface:#fff;--surface2:#f8fafc;--ink:#172033;--muted:#6b7890;--line:#e4eaf1;--navy:#101a2d;--blue:#2563eb;--blue2:#1d4ed8;--green:#16a34a;--red:#dc2626;--shadow:0 10px 30px rgba(15,23,42,.07);--shadow2:0 24px 70px rgba(15,23,42,.16)}
+html{background:var(--bg);scroll-behavior:smooth}body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:radial-gradient(circle at 15% 0%,#eaf2ff 0,transparent 28%),radial-gradient(circle at 90% 0%,#eef2ff 0,transparent 24%),var(--bg);color:var(--ink);font-size:13px}
+button,input,select,textarea{font-family:inherit}button{transition:.18s ease;}.btn{border-radius:10px;padding:10px 14px;border:1px solid transparent;box-shadow:0 1px 2px rgba(15,23,42,.06);font-size:12px}.btn:hover{transform:translateY(-1px);box-shadow:0 5px 14px rgba(15,23,42,.12)}.btn:active{transform:translateY(0)}.btn.blue{background:linear-gradient(135deg,var(--blue),var(--blue2))}.btn.green{background:linear-gradient(135deg,#16a34a,#15803d)}.btn.red{background:linear-gradient(135deg,#ef4444,#dc2626)}.btn.dark{background:#1e293b}.btn.light{background:#fff;border-color:#dbe3ee;color:#172033}.btn:not(.blue):not(.green):not(.red):not(.dark):not(.light){background:#eef2f7;color:#334155;border-color:#dbe3ee}
+.login{background:radial-gradient(circle at 20% 10%,#2d5ca8 0,transparent 32%),radial-gradient(circle at 85% 85%,#162f59 0,transparent 35%),#071224;position:relative;overflow:hidden}.login:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:40px 40px}.loginbox{position:relative;width:min(430px,92%);border:1px solid rgba(255,255,255,.55);border-radius:22px;padding:34px;box-shadow:0 30px 100px rgba(0,0,0,.35);background:rgba(255,255,255,.97)}.loginbox>div:first-child{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,#2563eb,#7c3aed);font-size:28px!important;box-shadow:0 10px 25px rgba(37,99,235,.3)}.loginbox h1{font-size:26px;letter-spacing:-.6px;margin:18px 0 5px}.loginbox p{color:#718096}.loginbox input{height:46px;padding:0 13px;margin:7px 0;border:1px solid #d6deea;border-radius:10px;background:#f8fafc;outline:none}.loginbox input:focus{border-color:#60a5fa;box-shadow:0 0 0 4px rgba(37,99,235,.1);background:#fff}.loginbox .btn{height:46px;border-radius:10px}
+.top{position:sticky;top:0;z-index:50;padding:12px 24px;background:rgba(11,20,37,.94);backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,.08);box-shadow:0 8px 30px rgba(15,23,42,.16)}.brand{gap:12px}.brand>div:first-child{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(135deg,#2563eb,#7c3aed);font-size:22px!important;box-shadow:0 8px 20px rgba(37,99,235,.25)}.brand h1{font-size:16px;letter-spacing:.3px}.brand small{font-size:10px;color:#9aa9bd}.actions{gap:7px}.actions .btn{height:38px}
+.wrap{max-width:1920px;padding:20px}.tabs{display:flex;gap:7px;padding:7px;background:rgba(255,255,255,.8);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);margin-bottom:16px;overflow:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tab{border:0;background:transparent;color:#66758c;border-radius:9px;padding:10px 14px;font-size:12px;white-space:nowrap}.tab:hover{background:#f1f5f9;color:#172033}.tab.active{background:#101a2d;color:#fff;box-shadow:0 5px 14px rgba(15,23,42,.16)}
+.panel{border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;background:var(--surface);margin-bottom:18px}.head{padding:17px 20px;background:linear-gradient(135deg,#101a2d,#1b3152);min-height:64px}.head h2{font-size:14px;letter-spacing:.2px}.head small{color:#b8c4d4}.toolbar{padding:12px;border-bottom:1px solid var(--line);background:#fbfcfe;gap:8px}.search,.toolbar select,.toolbar input{height:40px;border:1px solid #d8e0eb;border-radius:9px;background:#fff;color:#172033;outline:none}.search{padding:0 12px}.toolbar select{padding:0 10px}.search:focus,.toolbar select:focus,.toolbar input:focus,.field input:focus,.field select:focus,.field textarea:focus{border-color:#60a5fa;box-shadow:0 0 0 4px rgba(37,99,235,.08)}
+.tablewrap{background:#fff}.table{font-size:11px}.table th{background:#111d31;color:#dbe7f5;border-color:#29384d;padding:10px 7px}.table th.y{background:#facc15;color:#172033}.table td{border-color:#e5eaf0;padding:8px 7px}.table tr:nth-child(even) td{background:#fbfcfe}.table tr:hover td{background:#eef6ff}.status{padding:5px 9px;border-radius:999px;font-size:10px;letter-spacing:.2px}.hackback-action{border-radius:999px}
+.form{padding:20px}.grid{gap:14px}.field label{font-size:11px;color:#4b5a70;margin-bottom:6px}.field input,.field select,.field textarea{border:1px solid #d8e0eb;border-radius:9px;background:#fff;color:#172033;padding:10px 11px;outline:none}.field input,.field select{height:42px}.field textarea{min-height:90px}.code-builder span{border-radius:9px 0 0 9px;background:#111d31}.code-builder input{border-radius:0 9px 9px 0!important}.formactions{padding-top:6px}.sale-account-info{padding:12px 14px;margin-bottom:15px;border:1px solid #dbeafe;background:linear-gradient(135deg,#eff6ff,#f8fbff);border-radius:11px;color:#1e40af}
+.modal-overlay{background:rgba(2,8,23,.62);backdrop-filter:blur(5px);padding:22px}.modal-box{border-radius:18px;border:1px solid rgba(255,255,255,.7);box-shadow:var(--shadow2);overflow:hidden}.modal-box .head{padding:15px 20px}.modal-box .formactions{padding:14px 20px;margin:0;border-top:1px solid var(--line);background:#fbfcfe}.modal-box .form{padding:20px}
+.report-title{padding:20px;background:linear-gradient(135deg,#101a2d,#244b7a)}.report-title h2{font-size:16px}.report-filter{padding:14px;background:#f8fafc;border-bottom:1px solid var(--line);border-radius:0}.date-box{border-color:#d8e0eb;border-radius:10px;overflow:hidden}.date-row{border-color:#e5eaf0}.date-row span{background:#111d31}.report-summary{gap:8px;padding:12px}.summary-item{border:1px solid #d9e2ec;border-radius:11px;overflow:hidden;background:#fff!important;box-shadow:0 3px 12px rgba(15,23,42,.04)}.summary-label{background:#f8fafc;color:#475569}.summary-value{font-size:15px;color:#172033}.summary-note{background:#fff}.monthly-head{background:#111d31;padding:13px 16px}.month th{background:#edf2f7}.month td{border-color:#e2e8f0}.metric-big{background:#fbfcfe}.settings-card{border:1px solid var(--line)!important;border-radius:14px!important;box-shadow:0 5px 18px rgba(15,23,42,.04);overflow:hidden}.settings-card h3{padding:14px 16px!important;background:#f8fafc!important;border-bottom:1px solid var(--line)!important}.settings-add{padding:12px!important;background:#fff!important}.settings-add input{height:40px!important;border:1px solid #d8e0eb!important;border-radius:9px!important}.settings-table th{background:#111d31!important;color:#fff!important}.settings-table td{border-color:#e5eaf0!important}.settings-table input{border:1px solid #d8e0eb!important;border-radius:8px!important;padding:8px!important}
+#toko>div:last-child{padding:20px!important}#toko>div:last-child>div:first-child{border:1px solid #dbe4ef!important;background:linear-gradient(135deg,#f8fbff,#f3f7fc)!important;box-shadow:0 5px 18px rgba(15,23,42,.04)}#tokoSettings table th{background:#111d31!important;color:#fff!important}#tokoSettings table td{border-color:#e8edf3!important}#newTokoNama{height:42px!important;border-radius:9px!important;border-color:#d8e0eb!important}
+#expenses .toolbar,#expenses .form{background:#fff}.metric-page{background:#fff}.bukti-select{border-radius:8px}
+code{background:#eef2f7;padding:2px 5px;border-radius:5px}
+@media(max-width:1100px){.wrap{padding:14px}.report-summary{grid-template-columns:repeat(4,1fr)}}@media(max-width:700px){.top{padding:11px 14px}.actions .btn:nth-child(2),.actions .btn:nth-child(3){display:none}.brand h1{font-size:14px}.wrap{padding:10px}.tabs{border-radius:11px}.panel{border-radius:12px}.report-summary{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.span2,.span4{grid-column:span 1}.modal-overlay{padding:8px}.modal-box{max-height:97vh;border-radius:14px}}
+@media print{.top,.tabs,.toolbar,.formactions,.modal-overlay{display:none!important}.panel{box-shadow:none;border:0}.wrap{padding:0}body{background:#fff}}
+.user-manager{padding:20px;background:#f5f8fc}.user-hero{display:flex;justify-content:space-between;gap:20px;align-items:center;padding:24px;border-radius:18px;background:linear-gradient(135deg,#0f172a,#1e3a5f);color:#fff;box-shadow:0 14px 35px rgba(15,23,42,.16)}.user-hero h3{margin:5px 0;font-size:24px}.user-hero p{margin:6px 0 0;color:#cbd5e1}.eyebrow{font-size:10px;letter-spacing:2px;font-weight:800;color:#93c5fd}.role-legend{display:flex;gap:8px}.role-badge{display:inline-flex;align-items:center;padding:7px 11px;border-radius:999px;font-size:10px;font-weight:900;letter-spacing:.8px}.role-badge.admin{background:#dbeafe;color:#1d4ed8}.role-badge.staff{background:#dcfce7;color:#15803d}.user-form-card,.user-table-card{margin-top:16px;background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 6px 18px rgba(15,23,42,.05);overflow:hidden}.user-form-card{padding:20px}.user-form-card h3{margin:0 0 16px}.user-form-grid{display:grid;grid-template-columns:1.2fr 1.2fr .8fr auto;gap:14px;align-items:end}.user-form-action{display:flex}.user-form-action .btn{height:42px;white-space:nowrap}.user-table-title{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:17px 20px;border-bottom:1px solid #e2e8f0}.user-table-title b{display:block;font-size:16px}.user-table-title small{color:#64748b}.user-table-title .search{max-width:260px}.status-pill{display:inline-flex;padding:5px 9px;border-radius:999px;font-size:10px;font-weight:800}.status-pill.active{background:#dcfce7;color:#15803d}.status-pill.off{background:#fee2e2;color:#b91c1c}.user-error{margin-top:12px;padding:10px 12px;border-radius:9px;background:#fef2f2;color:#b91c1c;font-size:12px}.hidden{display:none!important}@media(max-width:900px){.user-form-grid{grid-template-columns:1fr 1fr}.user-form-action{grid-column:1/-1}.user-hero{align-items:flex-start;flex-direction:column}.user-table-title{align-items:flex-start;flex-direction:column}.user-table-title .search{max-width:none;width:100%}}
+body.dark-mode .user-manager{background:#111827}body.dark-mode .user-form-card,body.dark-mode .user-table-card{background:#1e293b;border-color:#334155}body.dark-mode .user-table-title{border-color:#334155}body.dark-mode .user-form-card h3,body.dark-mode .user-table-title b{color:#f8fafc}
+
+/* Premium Settings UI — visual only, existing IDs/actions preserved */
+.settings-premium{padding:22px;background:linear-gradient(180deg,#f8fbff 0%,#f4f7fb 100%)}
+.settings-hero{display:flex;justify-content:space-between;gap:20px;align-items:center;padding:24px 26px;border-radius:20px;background:linear-gradient(135deg,#172033,#25385b 58%,#315b8c);color:#fff;box-shadow:0 14px 35px rgba(15,23,42,.16);margin-bottom:22px;position:relative;overflow:hidden}
+.settings-hero:after{content:'';position:absolute;width:260px;height:260px;border-radius:50%;right:-90px;top:-120px;background:rgba(255,255,255,.08)}
+.settings-hero .eyebrow{font-size:10px;letter-spacing:2px;font-weight:900;opacity:.72;margin-bottom:7px}
+.settings-hero h3{margin:0;font-size:24px;letter-spacing:-.4px}.settings-hero p{margin:7px 0 0;color:rgba(255,255,255,.75);font-size:12px}
+.settings-hero-icon{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;background:rgba(255,255,255,.12);font-size:28px;box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
+.settings-cards-premium{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.settings-card-premium{background:#fff;border:1px solid #e3eaf2;border-radius:18px;box-shadow:0 8px 24px rgba(15,23,42,.06);overflow:hidden;min-width:0}
+.settings-card-premium .card-head{display:flex;align-items:center;gap:13px;padding:18px 20px;border-bottom:1px solid #edf1f5}
+.settings-card-premium .card-icon{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:#eef5ff;font-size:20px}
+.settings-card-premium h3{margin:0;font-size:15px;color:#172033}.settings-card-premium .sub{display:block;margin-top:3px;color:#7a8798;font-size:11px}
+.settings-card-premium .card-body{padding:18px 20px}.settings-add-premium{display:grid;grid-template-columns:1.2fr .8fr auto;gap:9px;margin-bottom:15px}
+.settings-add-premium.single{grid-template-columns:1fr auto}.settings-add-premium input{min-width:0}
+.settings-list-premium{border:1px solid #e7edf4;border-radius:12px;overflow:auto;max-height:310px;background:#fbfcfe}
+.settings-list-premium .settings-table{margin:0;border:0;width:100%;min-width:480px}.settings-list-premium .settings-table th{background:#f3f6fa;color:#64748b;font-size:10px;text-transform:uppercase;letter-spacing:.5px}.settings-list-premium .settings-table td,.settings-list-premium .settings-table th{padding:10px 11px}.settings-list-premium .settings-table tr:last-child td{border-bottom:0}
+.settings-list-premium input{width:100%;box-sizing:border-box;background:#fff}.settings-actions{white-space:nowrap}.settings-tip{margin-top:11px;padding:10px 12px;border-radius:10px;background:#f7f9fc;color:#718096;font-size:10px;line-height:1.5;border:1px solid #e8edf3}
+.settings-section-title{display:flex;align-items:center;justify-content:space-between;margin:0 0 14px}.settings-section-title b{font-size:12px;color:#334155}.settings-section-title span{font-size:10px;color:#94a3b8}
+@media(max-width:900px){.settings-cards-premium{grid-template-columns:1fr}.settings-hero{align-items:flex-start}.settings-add-premium{grid-template-columns:1fr}.settings-add-premium.single{grid-template-columns:1fr}.settings-hero-icon{display:none}}
+
+/* ===== GAMING NAVY UI 7.0 - VISUAL ONLY ===== */
+:root{--g-bg:#050b18;--g-bg2:#081225;--g-panel:#0b1629;--g-panel2:#0f1d34;--g-line:#203453;--g-text:#e8f1ff;--g-muted:#8fa5c4;--g-blue:#1683ff;--g-blue2:#00b7ff;--g-glow:rgba(22,131,255,.28);--g-green:#22c55e;--g-red:#ff4d67}
+html{background:var(--g-bg)!important}body{background:radial-gradient(circle at 15% -10%,rgba(0,140,255,.20),transparent 28%),radial-gradient(circle at 90% 0%,rgba(0,217,255,.10),transparent 22%),linear-gradient(180deg,#050b18,#071225 55%,#050b18)!important;color:var(--g-text)!important;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.20;background-image:linear-gradient(rgba(56,189,248,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,.05) 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(to bottom,black,transparent 80%);z-index:0}
+.top{background:rgba(5,12,27,.92)!important;border-bottom:1px solid #1d416c!important;box-shadow:0 12px 35px rgba(0,0,0,.35),0 1px 0 rgba(0,183,255,.12) inset!important;backdrop-filter:blur(16px);padding:14px 22px!important;position:sticky;top:0;z-index:50}
+.brand h1{letter-spacing:.8px;font-size:19px!important;color:#fff!important;text-shadow:0 0 18px rgba(0,183,255,.28)}.brand small{color:#8faed2!important}.brand>div:first-child{filter:drop-shadow(0 0 10px rgba(0,183,255,.45))}
+.actions{gap:8px!important}.actions .btn{border:1px solid rgba(104,173,255,.18)!important}
+.wrap{position:relative;z-index:1;max-width:1900px!important;padding:18px!important}
+.tabs{display:flex!important;gap:8px!important;padding:9px!important;background:rgba(8,20,40,.78)!important;border:1px solid #1d3658!important;border-radius:14px!important;box-shadow:0 12px 32px rgba(0,0,0,.20)!important;overflow:auto!important;scrollbar-width:thin;backdrop-filter:blur(12px)}
+.tab{flex:0 0 auto!important;background:linear-gradient(180deg,#12223c,#0c1930)!important;color:#91a8c8!important;border:1px solid #213b60!important;border-radius:10px!important;padding:11px 15px!important;font-size:12px!important;transition:.18s!important;box-shadow:0 2px 8px rgba(0,0,0,.16)!important}.tab:hover{color:#fff!important;border-color:#2d73b8!important;background:#102646!important;transform:translateY(-1px)}.tab.active{background:linear-gradient(135deg,#1264d7,#078fdc)!important;color:#fff!important;border-color:#35baff!important;box-shadow:0 0 0 1px rgba(53,186,255,.16),0 7px 22px rgba(0,132,255,.25)!important}
+.panel{background:rgba(9,22,41,.94)!important;border:1px solid #1d3657!important;border-radius:14px!important;box-shadow:0 18px 55px rgba(0,0,0,.25)!important;color:var(--g-text)!important;overflow:hidden}.head{background:linear-gradient(100deg,#0b1a31,#102b50 58%,#0c1b34)!important;border-bottom:1px solid #25466d!important;padding:15px 18px!important}.head h2{color:#fff!important;letter-spacing:.35px}.head small{color:#91a9c8!important}
+.toolbar{background:#09172b!important;border-color:#1e385b!important}.toolbar select,.search,.toolbar input{background:#071225!important;color:#dceaff!important;border-color:#294464!important}.search::placeholder,input::placeholder,textarea::placeholder{color:#627b9e!important}.toolbar label{color:#9db2ce!important}
+.panel>div[style*="background:#f8fafc"],.panel>div[style*="background: #f8fafc"]{background:#09172b!important;border-color:#1e385b!important;color:#9fb4cf!important}
+.tablewrap{background:#071225!important}.table{color:#dbe8f7!important}.table th{background:linear-gradient(180deg,#102b4b,#0b1d35)!important;color:#eaf5ff!important;border-color:#29496e!important}.table th.y{background:linear-gradient(180deg,#144b79,#0e365a)!important;color:#fff!important}.table td{background:#09172b!important;color:#cfe0f5!important;border-color:#1b3554!important}.table tr:nth-child(even) td{background:#0a1930!important}.table tr:hover td{background:#102646!important}.money{color:#e8f4ff!important}
+.status{box-shadow:0 0 12px rgba(0,0,0,.22)}.sold{background:#159447!important}.avail{background:#475d78!important}.hb{background:#d93452!important}.hackback-action{background:#2a1118!important;border-color:#753044!important;color:#ff9eac!important}
+.btn{border-radius:9px!important}.btn.blue{background:linear-gradient(135deg,#1264d7,#008fda)!important;border-color:#2eaeff!important;box-shadow:0 5px 18px rgba(0,132,255,.20)!important}.btn.green{background:linear-gradient(135deg,#129b51,#087a3c)!important}.btn.red{background:linear-gradient(135deg,#e33d58,#b91c3b)!important}.btn.dark{background:#12243d!important;color:#dbeaff!important;border-color:#2b4668!important}.btn.light{background:#eaf4ff!important;color:#0b1b31!important;border-color:#b8d2ef!important}
+.form{background:#09172b!important;color:#dbe8f7!important}.field label{color:#9fb5d1!important}.field input,.field select,.field textarea,.settings-card input,.settings-card select{background:#061225!important;color:#e4efff!important;border-color:#294464!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.22)!important}.field input:focus,.field select:focus,.field textarea:focus,.search:focus{outline:none!important;border-color:#24a9ff!important;box-shadow:0 0 0 3px rgba(36,169,255,.13),0 0 18px rgba(0,132,255,.10)!important}.code-builder span{background:#0e3157!important;border-color:#2a6da5!important}.formactions{border-color:#1d3657!important}
+.modal-overlay{background:rgba(1,5,15,.78)!important;backdrop-filter:blur(5px)}.modal-box{background:#09172b!important;border:1px solid #24476e!important;box-shadow:0 25px 100px rgba(0,0,0,.60)!important}.modal-box .head{background:linear-gradient(100deg,#0a1b33,#12345c)!important}.modal-box .formactions{background:#09172b!important}
+.report-title{background:linear-gradient(100deg,#08182e,#0d3968 65%,#071b35)!important}.report-filter{background:#09172b!important;border-color:#1d3657!important}.date-box{background:#061225!important;border-color:#294464!important}.date-row{border-color:#294464!important}.date-row span{background:#0e3157!important}.date-row input{background:#061225!important;color:#dceaff!important}.date-note,.report-info{color:#91a9c8!important}.summary-item{background:#0b1c32!important;border-color:#2a4768!important;color:#e7f1ff!important}.summary-item.modal,.summary-item.pot,.summary-item.omzet,.summary-item.gross,.summary-item.net{background:#0b1c32!important}.summary-value{color:#fff!important}.summary-note{color:#7891b1!important}.monthly-head{background:linear-gradient(90deg,#091a31,#10365d)!important}.month th{background:#102844!important;color:#e8f3ff!important;border-color:#2a4668!important}.month td{background:#09172b!important;color:#cfe0f5!important;border-color:#1b3554!important}
+.bukti-select{background:#0b1b31!important;border-color:#315172!important;color:#fff!important}.bukti-select.belum{background:#351722!important;color:#ff9aaa!important}.bukti-select.screenshot{background:#382b12!important;color:#ffd878!important}.bukti-select.upload{background:#0e321f!important;color:#7ee6a4!important}
+.settings-card,.settings-section,.settings-add-premium,.settings-table-wrap,.settings-card-premium,.user-form-card,.user-table-card,.user-hero{background:linear-gradient(145deg,#0a192d,#0c2039)!important;border-color:#224263!important;color:#dce9f8!important;box-shadow:0 10px 28px rgba(0,0,0,.20)!important}.settings-card h3,.settings-section-title,.user-table-title,.user-form-card h3{color:#fff!important;border-color:#234464!important}.settings-card small,.settings-section-title span,.user-hero p{color:#89a2c1!important}.settings-card table th,.settings-table th{background:#102844!important;color:#eaf4ff!important;border-color:#2b496c!important}.settings-card table td,.settings-table td{background:#09172b!important;color:#d5e4f5!important;border-color:#1e395a!important}
+#toko>div:last-child{background:#09172b!important}#toko>div:last-child>div:first-child{background:linear-gradient(145deg,#0b1c32,#0f2845)!important;border-color:#234667!important}#tokoSettings{background:#09172b!important}#tokoSettings table th{background:#102b4a!important}#newTokoNama{background:#061225!important;color:#e5f0ff!important;border-color:#2a486a!important}
+.user-hero{position:relative;overflow:hidden}.user-hero:after{content:"";position:absolute;right:-60px;top:-80px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(0,183,255,.24),transparent 65%);pointer-events:none}.role-badge{border:1px solid #31577d!important;box-shadow:0 0 14px rgba(0,132,255,.12)}
+.login{background:radial-gradient(circle at 50% 20%,rgba(0,145,255,.22),transparent 30%),linear-gradient(135deg,#020814,#071a32 55%,#030916)!important}.loginbox{background:rgba(7,20,38,.94)!important;color:#eaf3ff!important;border:1px solid #25486d!important;box-shadow:0 25px 90px rgba(0,0,0,.55),0 0 40px rgba(0,132,255,.10)!important;backdrop-filter:blur(16px)}.loginbox h1{color:#fff!important}.loginbox p{color:#8fa7c7!important}.loginbox input{background:#061225!important;color:#fff!important;border-color:#2a486b!important}.loginbox input:focus{border-color:#25adff!important;box-shadow:0 0 0 3px rgba(37,173,255,.12)!important}
+code{background:#061225!important;color:#76c9ff!important;border:1px solid #244564!important;border-radius:5px;padding:2px 5px}.sale-account-info{background:#0c2039!important;color:#cfe3fa!important;border-color:#264a70!important}
+/* dark-mode remains compatible: this theme is already dark, while preserving the existing toggle behavior */
+body.dark-mode{background:#020711!important}.hidden{display:none!important}
+@media(max-width:900px){.top{padding:12px!important}.brand h1{font-size:16px!important}.wrap{padding:10px!important}.tabs{border-radius:11px}.tab{padding:10px 12px!important}.panel{border-radius:11px}.tablewrap{max-height:62vh}}
+@media(max-width:600px){.actions{width:100%}.actions .btn{flex:1}.brand{width:100%}.tabs{gap:6px}.tab{font-size:11px!important}.head{padding:13px!important}.head h2{font-size:14px!important}}
+
+/* =========================================================
+   MFI GAMING UI V8 — STRUCTURAL REDESIGN
+   UI/layout only. Existing IDs, onclick handlers, API and JS preserved.
+   ========================================================= */
+:root{
+  --ui-bg:#050b16;--ui-panel:#0b1424;--ui-panel2:#0e1a2d;--ui-line:#1d3350;
+  --ui-blue:#2697ff;--ui-cyan:#35d4ff;--ui-text:#e8f3ff;--ui-muted:#8096b3;
+  --ui-green:#25c77a;--ui-red:#ff5270;--ui-gold:#f6c85f;
+}
+html,body{min-height:100%;background:#050b16!important}
+body{background:
+ radial-gradient(circle at 8% 8%,rgba(38,151,255,.12),transparent 24%),
+ radial-gradient(circle at 92% 0%,rgba(53,212,255,.08),transparent 22%),
+ linear-gradient(180deg,#050b16 0%,#07101e 55%,#050b16 100%)!important;color:var(--ui-text)!important}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;background-image:linear-gradient(rgba(74,134,196,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(74,134,196,.045) 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(to bottom,#000,transparent 80%);z-index:0}
+#app{position:relative;z-index:1;min-height:100vh}
+.top{height:74px!important;padding:0 24px!important;background:rgba(5,12,24,.88)!important;border-bottom:1px solid #1b3554!important;box-shadow:0 10px 35px rgba(0,0,0,.28)!important;backdrop-filter:blur(18px)!important}
+.brand{gap:12px!important}.brand-mark{width:40px;height:40px;display:grid;place-items:center;border-radius:11px;font-size:23px;font-weight:950;font-style:italic;color:#fff;background:linear-gradient(145deg,#168cff,#00bde9);box-shadow:0 0 0 1px #51c8ff,0 0 24px rgba(0,157,255,.35);clip-path:polygon(0 0,100% 0,76% 100%,24% 100%)}
+.brand h1{font-size:16px!important;letter-spacing:1.4px!important}.brand small{font-size:9px!important;letter-spacing:2px;color:#6f8bab!important}
+.top-center{display:flex;align-items:center;gap:8px;margin-left:auto;margin-right:18px;font-size:9px;font-weight:900;letter-spacing:1.4px;color:#8fa8c6}.live-dot{width:7px;height:7px;border-radius:50%;background:#22c982;box-shadow:0 0 10px #22c982;animation:mfiPulse 1.8s infinite}@keyframes mfiPulse{50%{opacity:.45;transform:scale(.8)}}
+.actions{gap:8px!important}.actions .btn{min-height:38px!important;border-radius:9px!important;padding:9px 12px!important}
+.wrap{max-width:none!important;margin:0!important;padding:18px 22px 28px!important;display:grid!important;grid-template-columns:238px minmax(0,1fr)!important;grid-template-rows:auto!important;gap:18px!important;align-items:start!important}
+.tabs{grid-column:1!important;grid-row:1!important;display:flex!important;flex-direction:column!important;gap:6px!important;margin:0!important;padding:10px!important;background:rgba(7,17,31,.86)!important;border:1px solid #1a304c!important;border-radius:15px!important;box-shadow:0 16px 45px rgba(0,0,0,.22)!important;position:sticky!important;top:92px!important;overflow:visible!important}
+.tabs:before{content:"CONTROL CENTER";display:block;padding:7px 10px 10px;color:#5f7b9d;font-size:9px;font-weight:950;letter-spacing:1.8px;border-bottom:1px solid #172c47;margin-bottom:3px}
+.tab{width:100%!important;text-align:left!important;display:flex!important;align-items:center!important;gap:9px!important;min-height:43px!important;padding:10px 12px!important;border-radius:9px!important;border:1px solid transparent!important;background:transparent!important;color:#7f97b5!important;box-shadow:none!important;font-size:11px!important;font-weight:850!important;letter-spacing:.15px!important}
+.tab:hover{background:#0d2139!important;color:#dff3ff!important;border-color:#214363!important;transform:none!important}
+.tab.active{background:linear-gradient(90deg,rgba(24,130,226,.22),rgba(15,91,157,.08))!important;color:#fff!important;border-color:#1d6aa7!important;box-shadow:inset 3px 0 #2aa8ff,0 7px 20px rgba(0,93,170,.12)!important}
+.tab.active:after{content:"›";margin-left:auto;font-size:18px;color:#42bcff}
+.panel{grid-column:2!important;grid-row:auto!important;margin:0!important;border-radius:15px!important;background:rgba(8,18,32,.91)!important;border:1px solid #1a3350!important;box-shadow:0 18px 55px rgba(0,0,0,.25)!important}
+.panel.hidden{display:none!important}
+.head,.report-title{padding:18px 20px!important;background:linear-gradient(110deg,#0b1b30,#0e2a49 60%,#0a192d)!important;border-bottom:1px solid #234566!important;position:relative;overflow:hidden}
+.head:after,.report-title:after{content:"";position:absolute;right:-60px;top:-100px;width:260px;height:260px;background:radial-gradient(circle,rgba(39,160,255,.16),transparent 66%);pointer-events:none}
+.head h2,.report-title h2{font-size:14px!important;letter-spacing:.7px!important}.head small,.report-title small{color:#7895b7!important}
+.toolbar,.report-filter{padding:12px!important;background:#071323!important;border-bottom:1px solid #1b3451!important}
+.search,.toolbar select,.toolbar input,.report-filter select,.date-box,.date-row input{border:1px solid #244363!important;background:#09182b!important;color:#dcecff!important;border-radius:9px!important}
+.search{min-height:39px}.toolbar select{min-height:39px}
+.tablewrap{background:#07111f!important}.table{min-width:1700px!important;font-size:11px!important}.table th{background:#0e2743!important;color:#b9dcff!important;border-color:#234363!important;padding:10px 7px!important}.table th.y{background:#143b60!important;color:#e8f6ff!important}.table td{background:#091626!important;color:#c8d9eb!important;border-color:#18314d!important;padding:8px 7px!important}.table tr:nth-child(even) td{background:#0b192a!important}.table tr:hover td{background:#10263f!important}
+.form{padding:20px!important;background:#081525!important}.grid{gap:14px!important}.field label{color:#d9ecff!important;font-size:10px!important;letter-spacing:.25px;text-transform:uppercase;font-weight:850!important;text-shadow:0 1px 8px rgba(0,0,0,.45)}.field label small{color:#72c9ff!important;font-weight:800!important}.field input,.field select,.field textarea{min-height:40px;border:1px solid #254565!important;background:#09182b!important;color:#e4f0ff!important;border-radius:9px!important}.field textarea{min-height:90px}.formactions{padding-top:4px!important}
+.btn{border-radius:9px!important;font-size:11px!important}.btn.light{background:#dfeeff!important;color:#071323!important}.btn.dark{background:#10243c!important;color:#d8ebff!important;border-color:#274766!important}.btn.blue{background:linear-gradient(135deg,#167ee9,#00a8e8)!important}.btn.green{background:linear-gradient(135deg,#0f9d61,#087844)!important}.btn.red{background:linear-gradient(135deg,#ed4562,#b71f40)!important}
+.code-builder span{background:#0e3152!important;border-color:#27547c!important}.backup-item span{color:#6e89a9!important}
+.settings-grid{gap:14px!important}.settings-card,.settings-section,.settings-add-premium,.settings-table-wrap,.settings-card-premium,.user-form-card,.user-table-card,.user-hero{border-radius:13px!important;background:linear-gradient(145deg,#09182b,#0c2038)!important;border:1px solid #21415f!important;box-shadow:0 12px 30px rgba(0,0,0,.17)!important}.settings-card{padding:16px!important}.settings-card h3,.user-form-card h3{letter-spacing:.3px!important}.settings-card table td,.settings-table td{background:#091626!important;color:#cfe0f1!important;border-color:#1d3856!important}.settings-card table th,.settings-table th{background:#102945!important;color:#bfe0fb!important}
+#toko>div:last-child{background:#081525!important}#toko>div:last-child>div:first-child{background:#0d223b!important}
+.report-summary{gap:8px!important;padding:12px!important}.summary-item{min-height:88px!important;border-radius:10px!important;background:linear-gradient(145deg,#0b1c31,#0d2139)!important;border:1px solid #244363!important}.summary-label{color:#7896b7!important}.summary-value{font-size:15px!important;color:#fff!important}.report-info{background:#071323;border-top:1px solid #1b3551;border-bottom:1px solid #1b3551}.monthly-head{margin-top:0!important;background:linear-gradient(90deg,#0c213b,#0e3152)!important}.month th{background:#102945!important;color:#bfe0fb!important}.month td{background:#091626!important;color:#cfe0f1!important;border-color:#1b3653!important}
+.modal-box{border-radius:16px!important;background:#081525!important}.modal-box .formactions{background:#081525!important}
+.login{background:radial-gradient(circle at 50% 25%,rgba(20,135,235,.16),transparent 27%),#030811!important}.loginbox{width:min(430px,92%)!important;border-radius:18px!important;padding:34px!important;background:rgba(8,20,36,.94)!important;border:1px solid #244766!important}.loginbox input{height:44px!important;background:#071527!important;border-color:#244565!important;color:#fff!important;border-radius:9px!important}.loginbox h1{font-size:22px!important;letter-spacing:.6px}.loginbox p{color:#7994b4!important}
+/* Make inline light backgrounds readable without touching JS. */
+.panel [style*="background:#fff"],.panel [style*="background: #fff"],.panel [style*="background:#f8fafc"],.panel [style*="background: #f8fafc"]{background:#0a192c!important;color:#cfe0f1!important;border-color:#203d5c!important}
+.panel [style*="color:#172033"],.panel [style*="color: #172033"]{color:#dceaff!important}
+.panel [style*="color:#64748b"],.panel [style*="color: #64748b"]{color:#7891b0!important}
+@media(max-width:1050px){.wrap{grid-template-columns:190px minmax(0,1fr)!important;padding:14px!important}.tab{font-size:10px!important;padding:9px!important}.top-center{display:none}.report-summary{grid-template-columns:repeat(4,1fr)!important}}
+@media(max-width:760px){.top{height:auto!important;min-height:68px!important;padding:11px 13px!important;flex-wrap:wrap}.actions{width:100%}.actions .btn{flex:1}.actions .btn span{display:none}.wrap{display:block!important;padding:10px!important}.tabs{position:sticky!important;top:0!important;z-index:15!important;display:grid!important;grid-template-columns:repeat(2,1fr)!important;flex-direction:initial!important;margin-bottom:10px!important}.tabs:before{grid-column:1/-1}.tab{width:auto!important}.panel{margin-bottom:10px!important}.report-summary{grid-template-columns:1fr 1fr!important}.head{align-items:flex-start!important;gap:10px!important}.top-center{display:none}}
+@media(max-width:430px){.tabs{grid-template-columns:1fr 1fr!important}.brand h1{font-size:13px!important}.brand small{font-size:7px!important}.report-summary{grid-template-columns:1fr!important}}
+@media print{body{background:#fff!important;color:#111!important}.top,.tabs{display:none!important}.wrap{display:block!important;padding:0!important}.panel{display:block!important;background:#fff!important;color:#111!important;box-shadow:none!important;border:0!important;margin:0 0 12px!important}.panel.hidden{display:none!important}}
+
+/* ===== MOBILE MODAL SCROLL FIX ===== */
+/* The action bar belongs inside the form so it can stay visible while the form body scrolls. */
+#input .modal-box > form.form > .formactions{position:sticky!important;bottom:0!important;z-index:30!important;display:flex!important;align-items:center!important;gap:8px!important;flex:0 0 auto!important;min-height:58px!important;visibility:visible!important;opacity:1!important;}
+#input .modal-box > form.form > .formactions .btn{visibility:visible!important;opacity:1!important;}
+
+.modal-overlay{overflow:hidden;}
+.modal-box{display:flex!important;flex-direction:column!important;max-height:calc(100dvh - 16px)!important;overflow:hidden!important;width:min(1500px,98vw)!important;}
+.modal-box>.head{flex:0 0 auto!important;}
+.modal-box>form.form{min-height:0!important;flex:1 1 auto!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior:contain!important;display:flex!important;flex-direction:column!important;}
+.modal-box>form.form>.grid{flex:0 0 auto!important;}
+.modal-box>form.form>.formactions{position:sticky!important;bottom:0!important;z-index:20!important;flex:0 0 auto!important;margin-top:14px!important;padding:14px 20px calc(14px + env(safe-area-inset-bottom))!important;background:#081525!important;border-top:1px solid #274766!important;box-shadow:0 -8px 18px rgba(0,0,0,.18)!important;}
+@media(max-width:760px){
+  .modal-overlay{padding:8px!important;align-items:stretch!important;}
+  .modal-box{width:100%!important;max-height:calc(100dvh - 16px)!important;height:calc(100dvh - 16px)!important;border-radius:14px!important;}
+  .modal-box>.head{padding:12px 14px!important;}
+  .modal-box>.head .btn{min-height:40px!important;}
+  .modal-box>form.form{padding:14px!important;}
+  .modal-box>form.form>.formactions{margin-left:-14px!important;margin-right:-14px!important;padding-left:14px!important;padding-right:14px!important;padding-bottom:calc(14px + env(safe-area-inset-bottom))!important;}
+  .modal-box>form.form>.formactions .btn{min-height:44px!important;flex:1 1 0!important;}
+}
+
+/* ===== ANIMATED COLOR THEME — visual only, no layout/function changes ===== */
+@keyframes colorFlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+@keyframes softGlow {
+  0%,100% { box-shadow: 0 0 0 rgba(37,173,255,0); }
+  50% { box-shadow: 0 0 22px rgba(37,173,255,.16); }
+}
+
+.login {
+  background-size: 220% 220% !important;
+  background-image: linear-gradient(135deg,#06152b,#123d66,#263b75,#07182e) !important;
+  animation: colorFlow 12s ease-in-out infinite !important;
+}
+.top {
+  background-size: 220% 220% !important;
+  background-image: linear-gradient(90deg,#071525,#0b3151,#123f63,#081a2e) !important;
+  animation: colorFlow 14s ease-in-out infinite !important;
+}
+.head {
+  background-size: 220% 220% !important;
+  background-image: linear-gradient(90deg,#0a2038,#14527a,#274b7c,#0b2139) !important;
+  animation: colorFlow 10s ease-in-out infinite !important;
+}
+.tab.active {
+  background-size: 220% 220% !important;
+  background-image: linear-gradient(90deg,#0b1b2b,#14618d,#1c4f88,#0b1b2b) !important;
+  animation: colorFlow 8s ease-in-out infinite !important;
+}
+.btn.blue {
+  background-size: 220% 220% !important;
+  background-image: linear-gradient(90deg,#1677e8,#16a3e8,#345fe8,#1677e8) !important;
+  animation: colorFlow 7s ease-in-out infinite !important;
+}
+.btn.green {
+  background-size: 220% 220% !important;
+  background-image: linear-gradient(90deg,#159447,#18b878,#1788a1,#159447) !important;
+  animation: colorFlow 8s ease-in-out infinite !important;
+}
+.btn.red {
+  background-size: 220% 220% !important;
+  background-image: linear-gradient(90deg,#dc2626,#f05a3a,#b91c6a,#dc2626) !important;
+  animation: colorFlow 7s ease-in-out infinite !important;
+}
+.btn.dark {
+  background-size: 220% 220% !important;
+  background-image: linear-gradient(90deg,#20374e,#285a76,#384b7b,#20374e) !important;
+  animation: colorFlow 9s ease-in-out infinite !important;
+}
+.status.sold {
+  background-size: 220% 220% !important;
+  background-image: linear-gradient(90deg,#16813d,#16a86a,#148e8e,#16813d) !important;
+  animation: colorFlow 9s ease-in-out infinite !important;
+}
+.status.avail {
+  background-size: 220% 220% !important;
+  background-image: linear-gradient(90deg,#64748b,#4f7899,#6862a0,#64748b) !important;
+  animation: colorFlow 10s ease-in-out infinite !important;
+}
+.status.hb {
+  background-size: 220% 220% !important;
+  background-image: linear-gradient(90deg,#dc2626,#ef4444,#b42374,#dc2626) !important;
+  animation: colorFlow 8s ease-in-out infinite !important;
+}
+.card {
+  transition: border-color .3s ease, box-shadow .3s ease !important;
+}
+.card:hover {
+  border-color: rgba(37,173,255,.55) !important;
+  animation: softGlow 2.4s ease-in-out infinite !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .login,.top,.head,.tab.active,.btn.blue,.btn.green,.btn.red,.btn.dark,
+  .status.sold,.status.avail,.status.hb,.card:hover { animation:none !important; }
+}
+
+
+/* Windows/Desktop: precise Status + Bukti columns */
+@media (min-width: 721px){
+  .table th:nth-child(1), .table td:nth-child(1){width:46px!important;min-width:46px!important;max-width:46px!important;text-align:center!important;white-space:nowrap!important;}
+  .table th:nth-child(2), .table td:nth-child(2){width:82px!important;min-width:82px!important;max-width:82px!important;text-align:center!important;white-space:nowrap!important;}
+  .table th:nth-child(3), .table td:nth-child(3){width:170px!important;min-width:170px!important;max-width:170px!important;text-align:center!important;white-space:nowrap!important;}
+  .table td:nth-child(2) .status{display:inline-flex!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important;word-break:keep-all!important;overflow:visible!important;min-width:48px!important;height:30px!important;padding:0 10px!important;box-sizing:border-box!important;}
+  .table td:nth-child(3) .bukti-select{display:inline-block!important;width:145px!important;min-width:145px!important;max-width:145px!important;height:34px!important;line-height:32px!important;padding:0 10px!important;box-sizing:border-box!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;}
+}
+
+/* V7: label form lebih kontras pada tema gelap */
+.field label{color:#c8ddf3!important;font-weight:800!important;text-shadow:0 1px 1px rgba(0,0,0,.35)!important}
+.field .help,.field small,.form small,.backup-list,.sale-account-info small{color:#8fb0cf!important}
+.form .field label::after{color:#6f95b7!important}
+</style>
+<style id="mfi-v9-ui">
+:root{--navy:#061225;--navy2:#0a1b34;--panel:#0d203b;--panel2:#102946;--line:#1d3b60;--blue:#1688ff;--cyan:#19c6ff;--text:#eaf4ff;--muted:#8fa8c4;--bg:#050d1b;--green:#20d98a;--red:#ff5574;--yellow:#ffc857;--shadow:0 18px 50px rgba(0,0,0,.28)}
+html,body{min-height:100%;background:var(--bg)}body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#dcecff;background:radial-gradient(circle at 70% -10%,#12325d 0,transparent 38%),linear-gradient(135deg,#040a14,#071426 55%,#06101f);letter-spacing:.05px}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.18;background-image:linear-gradient(rgba(60,130,200,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(60,130,200,.08) 1px,transparent 1px);background-size:32px 32px;mask-image:linear-gradient(to bottom,#000,transparent 85%);z-index:0}
+#app{position:relative;z-index:1}.top{height:76px!important;position:sticky!important;top:0;z-index:50!important;padding:0 28px!important;background:rgba(5,15,30,.88)!important;border-bottom:1px solid #173457!important;box-shadow:0 10px 35px rgba(0,0,0,.25)!important;backdrop-filter:blur(18px);display:flex;align-items:center;gap:22px}.brand{min-width:280px}.brand-mark{width:42px!important;height:42px!important;border-radius:12px!important;background:linear-gradient(135deg,#147cff,#13c9ff)!important;box-shadow:0 0 25px rgba(20,136,255,.35)!important;font-weight:900!important}.brand h1{color:#fff!important;font-size:17px!important;letter-spacing:1.6px!important}.brand small{color:#7192b6!important}.top-center{margin:auto;color:#86b3dd!important;background:#0a1c34;border:1px solid #1b4069;padding:8px 13px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:1px}.live-dot{box-shadow:0 0 12px #20d98a!important}.actions{gap:8px!important}.actions .btn{border-radius:10px!important;padding:10px 13px!important}
+.app-shell{width:min(1700px,calc(100% - 36px));margin:18px auto 32px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;align-items:start}.sidebar{position:sticky;top:94px;min-height:calc(100vh - 130px);padding:18px 12px;background:linear-gradient(180deg,rgba(10,27,52,.97),rgba(6,18,35,.97));border:1px solid #173a61;border-radius:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden}.side-brand{display:flex;align-items:center;gap:11px;padding:4px 8px 18px;border-bottom:1px solid #183754}.side-logo{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:1000;color:white;background:linear-gradient(135deg,#147cff,#15c8ff);box-shadow:0 0 24px rgba(20,136,255,.28)}.side-brand b{display:block;color:#fff;font-size:14px;letter-spacing:1.4px}.side-brand span{display:block;color:#6e8ead;font-size:8px;font-weight:800;letter-spacing:1.3px;margin-top:2px}.side-profile{display:flex;align-items:center;gap:10px;margin:16px 4px;padding:11px;border-radius:12px;background:#0a1930;border:1px solid #183a5e}.avatar{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#123b66;color:#70c7ff;font-weight:900}.side-profile b{display:block;font-size:12px;color:#eef7ff}.side-profile span:not(.online){display:block;color:#7894b2;font-size:9px;margin-top:2px}.online{width:7px;height:7px;background:#20d98a;border-radius:50%;box-shadow:0 0 10px #20d98a;margin-left:auto}
+.tabs{display:flex!important;flex-direction:column!important;gap:5px!important;margin:4px 0!important}.tab{width:100%!important;text-align:left!important;border:1px solid transparent!important;background:transparent!important;color:#88a4c2!important;border-radius:10px!important;padding:11px 12px!important;font-size:11px!important;font-weight:800!important;transition:.18s!important}.tab:hover{background:#0d2948!important;color:#dff2ff!important;border-color:#19466f!important;transform:translateX(2px)}.tab.active{background:linear-gradient(90deg,rgba(22,136,255,.22),rgba(25,198,255,.06))!important;border-color:#21649b!important;color:#fff!important;box-shadow:inset 3px 0 0 #1688ff,0 6px 18px rgba(0,0,0,.16)!important}.side-footer{margin-top:auto;padding-top:16px}.side-status{display:flex;align-items:center;gap:9px;padding:11px;background:#071a2b;border:1px solid #174462;border-radius:11px}.side-status>span{width:8px;height:8px;border-radius:50%;background:#20d98a;box-shadow:0 0 10px #20d98a}.side-status b{display:block;font-size:10px;color:#dff7eb}.side-status small{display:block;font-size:8px;color:#6f91af;margin-top:2px}.side-version{text-align:center;color:#55728f;font-size:7px;letter-spacing:1px;margin-top:12px}.side-version b{color:#3e9cff}
+.content-area{min-width:0}.panel{background:linear-gradient(180deg,rgba(10,27,49,.96),rgba(7,19,35,.96))!important;border:1px solid #17395e!important;border-radius:18px!important;box-shadow:var(--shadow)!important;overflow:hidden}.panel .head{padding:18px 20px!important;background:linear-gradient(90deg,rgba(16,42,70,.75),rgba(10,27,48,.55))!important;border-bottom:1px solid #193c61!important}.panel .head h2{color:#f2f8ff!important;font-size:15px!important;letter-spacing:.5px}.panel .head small{color:#7f9bb8!important}.toolbar{padding:13px!important;background:#081a30!important;border-bottom:1px solid #183754!important;gap:8px!important}.toolbar input,.toolbar select,.toolbar label{color:#bcd0e5!important}.search,input,select,textarea{background:#07182c!important;color:#e4f1ff!important;border:1px solid #234464!important;border-radius:9px!important}.search::placeholder,input::placeholder,textarea::placeholder{color:#58728e!important}.tablewrap{background:#071426!important}.table{color:#cfe1f3!important}.table th{background:#0c2340!important;color:#78bfff!important;border-color:#1c3d60!important}.table td{border-color:#163452!important}.table tbody tr:hover{background:#0c213b!important}.table .money{color:#bfe5ff!important}.table .y{color:#dcecff!important}.panel>div[style*="background:#f8fafc"],.panel div[style*="background:#f8fafc"]{background:#0a1d34!important;border-color:#1a3c60!important;color:#9fb7cf!important}
+.btn{border-radius:9px!important;border:1px solid #284d72!important;transition:.18s!important;font-weight:800!important}.btn.blue{background:linear-gradient(135deg,#126ee7,#12a7ef)!important;color:#fff!important;border-color:#2a9cff!important;box-shadow:0 5px 16px rgba(18,126,239,.2)!important}.btn.green{background:linear-gradient(135deg,#0d9d6a,#17c989)!important;color:#fff!important}.btn.red{background:linear-gradient(135deg,#b52f50,#ee496c)!important;color:#fff!important}.btn.dark{background:#122943!important;color:#d8eaff!important}.btn.light,.btn:not(.blue):not(.green):not(.red):not(.dark){background:#102640!important;color:#cfe4f8!important}.btn:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.modal-box{background:#091a2f!important;border:1px solid #24496e!important;box-shadow:0 25px 90px #000b!important}.modal-box .head{background:#0b213c!important;border-color:#1d4164!important}.modal-box .head h2{color:#fff!important}.modal-box .form{background:#091a2f!important;color:#d7e7f6!important}.field label{color:#9eb8d1!important}.field small{color:#6f8da9!important}.formactions{background:#091a2f!important;border-color:#1c3d5e!important}.sale-account-info{background:#0a2440!important;border-color:#1b527e!important;color:#bfe4ff!important}.code-builder{background:#07182b!important;border-color:#234464!important}.code-builder span{color:#66bcff!important}
+.settings-premium,.user-manager{background:transparent!important}.settings-hero,.user-hero{background:linear-gradient(135deg,#0d2948,#0a1d34)!important;border-color:#1d4b75!important;color:#dbeeff!important}.settings-hero h3,.user-hero h3,.settings-card-premium h3,.user-form-card h3{color:#fff!important}.settings-hero p,.user-hero p,.sub{color:#7f9db9!important}.settings-card-premium,.user-form-card,.user-table-card{background:#0a1c33!important;border-color:#1b3e62!important;color:#d8e9f8!important;box-shadow:0 12px 30px rgba(0,0,0,.18)!important}.card-head{border-color:#1b3d60!important}.card-icon{background:#0e3154!important;border-color:#245b89!important}.settings-section-title,.user-table-title{color:#c6d9eb!important;border-color:#1a3b5d!important}.settings-tip{background:#0b253d!important;color:#7899b6!important;border-color:#19476c!important}.settings-list-premium>div{background:#0b2139!important;border-color:#1b4165!important;color:#d9eafa!important}.role-badge{border-color:#27587f!important}.database,.report{color:#dcecff!important}.r-card,.report-card,.report-summary,.report-table-card{background:#0a1d34!important;border-color:#1b3e62!important;color:#dbeafb!important}.report-table-card th{background:#0d2948!important;color:#7dc2ff!important}.login{background:radial-gradient(circle at 50% 20%,#123a65 0,#071426 48%,#030914 100%)!important}.loginbox{background:linear-gradient(180deg,#0b213a,#071628)!important;border:1px solid #24527b!important;box-shadow:0 25px 90px #000a!important;color:#dcecff!important}.loginbox h1{color:#fff!important}.loginbox p{color:#7f9ab5!important}.loginbox input{background:#061426!important;color:#e8f5ff!important;border-color:#244664!important}.loginbox input::placeholder{color:#55728e!important}.loginbox .btn{color:#fff!important}
+.hidden{display:none!important}
+@media(max-width:1050px){.app-shell{grid-template-columns:82px minmax(0,1fr)}.side-brand div:not(.side-logo),.side-profile div:not(.avatar),.side-profile .online,.side-footer{display:none}.sidebar{padding:12px 8px}.tab{font-size:0!important;text-align:center!important;padding:13px 5px!important}.tab:first-letter{font-size:17px}.brand{min-width:auto}.top-center{display:none}.brand h1{font-size:13px!important}.brand small{display:none}.actions .btn span{display:none}}
+@media(max-width:720px){.top{height:auto!important;min-height:68px;padding:10px 12px!important}.actions{margin-left:auto}.actions .btn{padding:9px!important}.app-shell{width:calc(100% - 18px);grid-template-columns:1fr;margin:9px auto}.sidebar{position:relative;top:0;min-height:auto;flex-direction:row;align-items:center;overflow:auto;padding:7px}.side-brand,.side-profile{display:none}.tabs{flex-direction:row!important;min-width:max-content}.tab{font-size:0!important;width:auto!important;padding:10px 12px!important}.tab:after{font-size:16px}.content-area{width:100%}.panel .head{padding:14px!important}.toolbar{overflow:auto;flex-wrap:nowrap}.tablewrap{overflow-x:auto}.table{min-width:1200px}.brand-mark{width:36px!important;height:36px!important}.brand{display:flex!important}.top-center{display:none}}
+@media print{body{background:#fff!important}.sidebar,.top{display:none!important}.app-shell{display:block;width:100%;margin:0}.panel{box-shadow:none!important;border:0!important}.content-area{width:100%}}
+</style>
+
+<style id="v10-no-scroll-navigation">
+html{scroll-behavior:smooth}
+body{overflow-x:hidden}
+/* Setiap menu selalu dimulai dari area konten paling atas. */
+main,.main,.content,.app-content{scroll-margin-top:90px}
+.panel{scroll-margin-top:90px}
+/* Sidebar/menu tetap terlihat saat berpindah halaman. */
+@media (min-width:901px){
+  .sidebar{position:sticky;top:18px;align-self:flex-start;max-height:calc(100vh - 36px);overflow:auto}
+}
+/* Hindari panel aktif terlihat seperti terselip di bawah panel lain. */
+.panel.hidden{display:none!important}
+.panel:not(.hidden){display:block!important}
+</style>
+
+<style id="mfi-responsive-ui-v11">
+/* MFI Responsive UI v11 — visual/layout only.
+   No IDs, event handlers, API calls, data fields, or JS behavior changed. */
+
+:root{
+  --r-bg:#f4f7fb;
+  --r-surface:#ffffff;
+  --r-navy:#071426;
+  --r-navy2:#0d2039;
+  --r-line:#d7e0ea;
+  --r-text:#172334;
+  --r-muted:#607086;
+  --r-blue:#1677e8;
+  --r-blue-dark:#0b55ad;
+  --r-green:#128447;
+  --r-red:#d92d45;
+  --r-yellow:#f4c542;
+}
+
+/* Base: predictable sizing and text wrapping */
+html{width:100%;min-width:320px;overflow-x:hidden}
+body{width:100%;min-width:320px;overflow-x:hidden;color:var(--r-text)!important}
+button,input,select,textarea{max-width:100%}
+button{touch-action:manipulation}
+h1,h2,h3,h4,p,small,span,label,td,th,div{
+  overflow-wrap:break-word;
+  word-break:normal;
+}
+.panel,.card,.form,.toolbar,.head,.report-title,.report-filter,.user-manager,.settings-premium{
+  min-width:0;
+}
+
+/* Strong contrast: prevent light text on light backgrounds */
+.card,.form,.toolbar,.report-filter,.report-detail-wrap,.user-form-card,.user-table-card,
+.settings-premium,.settings-card,.settings-add-premium,.settings-section,
+.panel .metric-note,.panel .metric-big{
+  color:var(--r-text)!important;
+}
+.card .label,.metric-note,.report-filter small,.user-form-card small{color:var(--r-muted)!important}
+.field label,.toolbar label{color:var(--r-text)!important}
+.field input,.field select,.field textarea,
+.toolbar input,.toolbar select,.report-filter input,.report-filter select{
+  color:var(--r-text)!important;
+  background:#fff!important;
+}
+::placeholder{color:#6b7c91!important;opacity:1}
+
+/* Headings always readable against navy headers */
+.head,.report-title,.user-hero,.settings-hero{
+  color:#fff!important;
+}
+.head h1,.head h2,.head h3,.head small,
+.report-title h2,.report-title small,.user-hero h3,.user-hero p{
+  color:inherit!important;
+}
+.head h2,.report-title h2{line-height:1.35}
+
+/* Buttons: no text collisions */
+.btn{
+  min-height:38px;
+  line-height:1.2;
+  white-space:normal;
+  text-align:center;
+  overflow-wrap:anywhere;
+}
+.btn.light{color:#172334!important;background:#fff!important}
+.btn.blue,.btn.green,.btn.red,.btn.dark{color:#fff!important}
+
+
+/* Windows/Desktop precision: No, Status, and Bukti columns */
+@media (min-width: 1101px){
+  .table th:nth-child(1),.table td:nth-child(1){width:46px;min-width:46px;max-width:46px;text-align:center;white-space:nowrap}
+  .table th:nth-child(2),.table td:nth-child(2){width:78px;min-width:78px;max-width:78px;text-align:center;white-space:nowrap}
+  .table th:nth-child(3),.table td:nth-child(3){width:145px;min-width:145px;max-width:145px;white-space:nowrap}
+  .table td:nth-child(2) .status{display:inline-flex;align-items:center;justify-content:center;min-width:46px;min-height:30px;box-sizing:border-box;white-space:nowrap;line-height:1}
+  .table td:nth-child(3) .bukti-select{display:block;width:128px;min-width:128px;max-width:128px;height:32px;box-sizing:border-box;padding:0 8px;line-height:30px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+
+/* Status/badges: compact but readable */
+.status,.role-badge,.side-status,.hackback-action{
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+
+/* Desktop/Windows */
+@media (min-width:1101px){
+  .content-area{min-width:0}
+  .panel{width:100%}
+  .toolbar{align-items:center}
+  .toolbar .search{min-width:260px}
+  .tablewrap{width:100%;overflow:auto}
+}
+
+/* Laptop / tablet */
+@media (min-width:761px) and (max-width:1100px){
+  .app-shell{grid-template-columns:88px minmax(0,1fr)!important}
+  .content-area{min-width:0!important}
+  .toolbar{align-items:stretch}
+  .toolbar .search{min-width:220px;flex:1 1 100%}
+  .tablewrap{overflow:auto;-webkit-overflow-scrolling:touch}
+}
+
+/* Phone */
+@media (max-width:760px){
+  body{font-size:14px!important}
+
+  .top{
+    position:sticky!important;
+    top:0!important;
+    z-index:50!important;
+    width:100%!important;
+    padding:10px 12px!important;
+    gap:9px!important;
+  }
+  .brand{min-width:0!important;flex:1 1 auto!important}
+  .brand h1{max-width:180px!important;line-height:1.25!important}
+  .brand small{line-height:1.25!important}
+
+  .actions{
+    width:100%!important;
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:7px!important;
+    margin:0!important;
+  }
+  .actions .btn{
+    width:100%!important;
+    min-width:0!important;
+    padding:9px 7px!important;
+  }
+
+  .app-shell{
+    display:block!important;
+    width:calc(100% - 14px)!important;
+    margin:7px auto!important;
+  }
+
+  .sidebar{
+    position:sticky!important;
+    top:0!important;
+    z-index:40!important;
+    width:100%!important;
+    min-height:0!important;
+    max-height:none!important;
+    display:block!important;
+    overflow:visible!important;
+    padding:8px!important;
+    border-radius:14px!important;
+  }
+  .side-brand,.side-profile,.side-footer{display:none!important}
+
+  .tabs{
+    width:100%!important;
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:6px!important;
+    margin:0!important;
+    overflow:visible!important;
+  }
+  .tab{
+    width:100%!important;
+    min-width:0!important;
+    min-height:44px!important;
+    padding:9px 7px!important;
+    font-size:11px!important;
+    line-height:1.25!important;
+    white-space:normal!important;
+    overflow-wrap:anywhere!important;
+    color:#223047!important;
+    background:#eaf0f7!important;
+    border:1px solid #cbd7e5!important;
+  }
+  .tab.active{
+    color:#fff!important;
+    background:#0b1b2b!important;
+    border-color:#0b1b2b!important;
+  }
+
+  .content-area{width:100%!important;min-width:0!important}
+  .panel{
+    width:100%!important;
+    min-width:0!important;
+    margin:9px 0!important;
+    border-radius:12px!important;
+  }
+  .head{
+    display:flex!important;
+    align-items:flex-start!important;
+    gap:8px!important;
+    flex-wrap:wrap!important;
+    padding:13px!important;
+  }
+  .head>div{min-width:0!important;flex:1 1 70%!important}
+  .head h2{
+    font-size:14px!important;
+    line-height:1.35!important;
+    overflow-wrap:anywhere!important;
+  }
+  .head small{
+    max-width:100%!important;
+    line-height:1.3!important;
+  }
+
+  .toolbar{
+    display:grid!important;
+    grid-template-columns:1fr 1fr!important;
+    gap:7px!important;
+    padding:9px!important;
+    overflow:visible!important;
+  }
+  .toolbar .search{
+    grid-column:1/-1!important;
+    min-width:0!important;
+    width:100%!important;
+  }
+  .toolbar select,.toolbar input,.toolbar label,.toolbar button{
+    width:100%!important;
+    min-width:0!important;
+  }
+  .toolbar label{
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    gap:4px!important;
+    line-height:1.25!important;
+  }
+
+  /* Summary cards */
+  .cards,.report-summary{
+    grid-template-columns:1fr 1fr!important;
+    gap:7px!important;
+  }
+  .card{padding:11px!important}
+  .card .value{font-size:18px!important;line-height:1.2!important;overflow-wrap:anywhere!important}
+  .card .label{font-size:10px!important;line-height:1.3!important}
+
+  /* Tables remain fully functional: horizontal swipe instead of crushing text */
+  .tablewrap,.report-detail-wrap{
+    width:100%!important;
+    overflow-x:auto!important;
+    overflow-y:auto!important;
+    -webkit-overflow-scrolling:touch!important;
+    overscroll-behavior-x:contain;
+  }
+  .table,.report-detail{
+    min-width:1100px!important;
+    font-size:11px!important;
+  }
+  .table th,.table td,.report-detail th,.report-detail td{
+    white-space:nowrap!important;
+    padding:7px 6px!important;
+    line-height:1.35!important;
+  }
+  .table td[style*="white-space"],
+  .report-detail .info-cell,
+  .backup-codes-cell{
+    white-space:pre-line!important;
+    overflow-wrap:anywhere!important;
+  }
+
+  /* Forms: one clean column on phones */
+  .form{padding:12px!important}
+  .grid,.user-form-grid,.settings-add-premium{
+    grid-template-columns:1fr!important;
+    gap:9px!important;
+  }
+  .span2,.span4,.user-form-action{grid-column:1!important}
+  .field label{
+    font-size:11px!important;
+    line-height:1.3!important;
+  }
+  .field input,.field select,.field textarea{
+    min-height:42px!important;
+    font-size:14px!important;
+  }
+  .field textarea{min-height:90px!important}
+  .formactions{
+    display:grid!important;
+    grid-template-columns:1fr 1fr!important;
+    gap:7px!important;
+  }
+  .formactions .btn{width:100%!important}
+
+  .modal-overlay{
+    padding:7px!important;
+    align-items:start!important;
+  }
+  /* Mobile modal: only the form content scrolls. Header and action buttons stay visible. */
+  .modal-box{
+    width:100%!important;
+    max-width:none!important;
+    height:calc(100dvh - 14px)!important;
+    max-height:none!important;
+    margin:0!important;
+    border-radius:14px!important;
+    display:flex!important;
+    flex-direction:column!important;
+    overflow:hidden!important;
+  }
+  .modal-box .head{
+    position:relative!important;
+    top:auto!important;
+    flex:0 0 auto!important;
+    z-index:5!important;
+  }
+  .modal-box > .form{
+    flex:1 1 auto!important;
+    min-height:0!important;
+    overflow-y:auto!important;
+    overflow-x:hidden!important;
+    -webkit-overflow-scrolling:touch!important;
+    padding-bottom:0!important;
+  }
+  .modal-box .formactions{
+    position:sticky!important;
+    bottom:0!important;
+    z-index:10!important;
+    flex:0 0 auto!important;
+    padding:9px 0 calc(9px + env(safe-area-inset-bottom))!important;
+    margin:0!important;
+    background:#091a2f!important;
+    border-top:1px solid #1c3d5e!important;
+    box-shadow:0 -8px 18px rgba(0,0,0,.16)!important;
+  }
+
+  .report-filter{
+    grid-template-columns:1fr!important;
+    gap:8px!important;
+    padding:10px!important;
+  }
+  .report-summary{grid-template-columns:1fr 1fr!important}
+  .metric-big{font-size:25px!important;line-height:1.25!important;padding:16px!important}
+
+  .user-manager,.settings-premium{padding:12px!important}
+  .user-hero,.settings-hero{
+    padding:16px!important;
+    border-radius:14px!important;
+  }
+  .user-hero h3{font-size:19px!important;line-height:1.3!important}
+  .settings-hero h3{font-size:18px!important;line-height:1.3!important}
+
+  code{overflow-wrap:anywhere!important}
+}
+
+/* Very small phones */
+@media (max-width:430px){
+  .app-shell{width:calc(100% - 10px)!important}
+  .actions{grid-template-columns:1fr 1fr!important}
+  .tabs{grid-template-columns:1fr 1fr!important}
+  .tab{font-size:10px!important;min-height:42px!important}
+  .toolbar{grid-template-columns:1fr!important}
+  .toolbar .search{grid-column:auto!important}
+  .cards,.report-summary{grid-template-columns:1fr!important}
+  .formactions{grid-template-columns:1fr!important}
+  .head h2{font-size:13px!important}
+}
+
+/* Accessibility: keyboard focus is visible and text never disappears into backgrounds */
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:3px solid rgba(38,151,255,.35)!important;
+  outline-offset:1px!important;
+}
+</style>
+
+
+<style id="desktop-windows-action-fix">
+/* Desktop / Windows only — layout visual, no function changes */
+@media (min-width:1101px){
+  .app-shell{
+    width:min(1900px,calc(100% - 28px))!important;
+    grid-template-columns:270px minmax(0,1fr)!important;
+    gap:20px!important;
+    margin-top:20px!important;
+  }
+  .sidebar{
+    min-height:calc(100vh - 120px)!important;
+  }
+  .content-area{
+    min-width:0!important;
+  }
+  #data .tablewrap{
+    overflow-x:auto!important;
+    overflow-y:auto!important;
+  }
+  #data .table{
+    min-width:2050px!important;
+    font-size:12px!important;
+  }
+  #data .table th{
+    padding:12px 9px!important;
+    font-size:11px!important;
+  }
+  #data .table td{
+    padding:11px 9px!important;
+  }
+  /* Aksi tetap satu baris dan punya ruang yang cukup */
+  #data .table th:last-child,
+  #data .table td:last-child{
+    width:270px!important;
+    min-width:270px!important;
+    max-width:270px!important;
+    white-space:nowrap!important;
+  }
+  #data .table td:last-child .btn{
+    display:inline-flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    min-width:78px!important;
+    min-height:38px!important;
+    padding:9px 12px!important;
+    margin:2px!important;
+    white-space:nowrap!important;
+    font-size:11px!important;
+  }
+  #data .table td:last-child .hackback-action{
+    display:inline-flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    min-height:38px!important;
+    padding:8px 10px!important;
+    margin:2px!important;
+    white-space:nowrap!important;
+    font-size:11px!important;
+    vertical-align:middle!important;
+  }
+  #data .table td:last-child .hackback-action input{
+    width:auto!important;
+    max-width:none!important;
+  }
+}
+
+/* Final desktop alignment: keep all action controls fully visible in one row. */
+@media (min-width:1101px){
+  #data .table{
+    table-layout:auto!important;
+    min-width:2200px!important;
+  }
+  #data .table th:last-child,
+  #data .table td:last-child{
+    width:310px!important;
+    min-width:310px!important;
+    max-width:310px!important;
+    box-sizing:border-box!important;
+    white-space:nowrap!important;
+    text-align:center!important;
+  }
+  #data .table td:last-child .btn.mini{
+    width:68px!important;
+    min-width:68px!important;
+    max-width:68px!important;
+    height:36px!important;
+    min-height:36px!important;
+    padding:7px 5px!important;
+    margin:2px!important;
+    line-height:20px!important;
+    vertical-align:middle!important;
+  }
+  #data .table td:last-child .btn.green.mini{
+    width:72px!important;
+    min-width:72px!important;
+    max-width:72px!important;
+  }
+  #data .table td:last-child .hackback-action{
+    width:54px!important;
+    min-width:54px!important;
+    max-width:54px!important;
+    height:36px!important;
+    min-height:36px!important;
+    box-sizing:border-box!important;
+    padding:7px 5px!important;
+    margin:2px!important;
+    line-height:20px!important;
+    vertical-align:middle!important;
+  }
+  #data .table td:last-child .hackback-action input{
+    width:13px!important;
+    height:13px!important;
+    margin:0 3px 0 0!important;
+    vertical-align:-2px!important;
+  }
+}
+
+/* FIX: Jenis Akun filter + readable description cells. Visual/functional scope only. */
+.reset-sale-btn{background:#7c3aed !important;color:#fff !important;border:1px solid #8b5cf6 !important}.reset-sale-btn:disabled{opacity:.45;cursor:not-allowed}
+.account-info-cell,.keterangan-cell{color:#cfe0f5 !important;background:#091626 !important;vertical-align:top !important;white-space:pre-line !important;overflow-wrap:anywhere !important;word-break:break-word !important;line-height:1.5 !important;min-width:220px;max-width:420px;}
+.table tr:nth-child(even) td.account-info-cell,.table tr:nth-child(even) td.keterangan-cell{background:#0b192a !important;}
+.table tr:hover td.account-info-cell,.table tr:hover td.keterangan-cell{background:#10263f !important;}
+body.dark-mode .account-info-cell,body.dark-mode .keterangan-cell{color:#eaf4ff !important;background:#09172b !important;}
+body.dark-mode .table tr:nth-child(even) td.account-info-cell,body.dark-mode .table tr:nth-child(even) td.keterangan-cell{background:#0a1930 !important;}
+body.dark-mode .table tr:hover td.account-info-cell,body.dark-mode .table tr:hover td.keterangan-cell{background:#102646 !important;}
+/* FIX: Label/keterangan pada MENU PENJUALAN agar terbaca jelas di tema gelap. Fungsi tidak diubah. */
+#saleModal .field label{color:#9fc1df !important;text-shadow:0 1px 2px rgba(0,0,0,.35) !important;}
+#saleModal .field label small{color:#7fa6ca !important;}
+#saleModal .sale-account-info{color:#cfe8ff !important;}
+
+/* PROFESSIONAL ACTION BAR + CENTERED SYSTEM DIALOGS */
+#data .table th:last-child, #data .table td:last-child{width:390px!important;min-width:390px!important;max-width:390px!important;text-align:center!important;box-sizing:border-box!important;}
+#data .table td:last-child .action-row{display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;width:100%!important;min-height:46px!important;white-space:nowrap!important;}
+#data .table td:last-child .action-row .btn.mini,#data .table td:last-child .action-row .hackback-action{box-sizing:border-box!important;height:38px!important;min-height:38px!important;margin:0!important;padding:0 9px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;border-radius:9px!important;font-size:11px!important;font-weight:800!important;line-height:1!important;white-space:nowrap!important;}
+#data .table td:last-child .action-row .edit-action{width:62px!important;min-width:62px!important;}
+#data .table td:last-child .action-row .sale-action{width:78px!important;min-width:78px!important;}
+#data .table td:last-child .action-row .reset-sale-btn{width:78px!important;min-width:78px!important;}
+#data .table td:last-child .action-row .hackback-action{width:55px!important;min-width:55px!important;border:1px solid #a52a45!important;background:rgba(190,35,70,.13)!important;color:#ff7d98!important;cursor:pointer!important;}
+#data .table td:last-child .action-row .hackback-action input{width:14px!important;height:14px!important;margin:0 4px 0 0!important;accent-color:#e23b63;}
+#data .table td:last-child .action-row .delete-action{width:62px!important;min-width:62px!important;}
+#data .table td:last-child .action-row .btn.mini:hover:not(:disabled),#data .table td:last-child .action-row .hackback-action:hover{transform:translateY(-1px);filter:brightness(1.06);}
+#data .table td:last-child .action-row .btn.mini:disabled{opacity:.42!important;filter:none!important;cursor:not-allowed!important;}
+.app-dialog.hidden{display:none!important}.app-dialog{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:22px;}
+.app-dialog-backdrop{position:absolute;inset:0;background:rgba(2,9,20,.72);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);}
+.app-dialog-card{position:relative;width:min(470px,calc(100vw - 36px));border:1px solid rgba(111,164,219,.28);border-radius:18px;background:linear-gradient(145deg,#0c1d31,#071321);box-shadow:0 28px 80px rgba(0,0,0,.48),0 0 0 1px rgba(255,255,255,.03) inset;display:flex;gap:16px;padding:24px;color:#eaf4ff;animation:appDialogIn .18s ease-out;}
+.app-dialog-icon{flex:0 0 46px;width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#153d67,#0d2947);border:1px solid #2c6599;color:#8fd0ff;font-size:20px;font-weight:900;box-shadow:0 8px 22px rgba(0,0,0,.22);}
+.app-dialog-content{flex:1;min-width:0}.app-dialog-kicker{font-size:10px;letter-spacing:1.4px;font-weight:900;color:#6fa8d8;margin-bottom:5px}.app-dialog-card h3{margin:0 0 9px;font-size:19px;line-height:1.25;color:#f5f9ff}.app-dialog-message{font-size:13px;line-height:1.65;color:#c7d7e8;white-space:pre-line;overflow-wrap:anywhere}.app-dialog-input-wrap{margin-top:15px}.app-dialog-input-wrap.hidden{display:none}.app-dialog-input-wrap input{width:100%;box-sizing:border-box;height:44px;border:1px solid #315777;border-radius:10px;background:#081625;color:#eef7ff;padding:0 13px;outline:none}.app-dialog-input-wrap input:focus{border-color:#4f9ddd;box-shadow:0 0 0 3px rgba(79,157,221,.15)}
+.app-dialog-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}.app-dialog-btn{min-width:92px;height:40px;border-radius:10px;border:1px solid transparent;padding:0 16px;font-weight:800;font-size:12px;cursor:pointer;transition:.15s}.app-dialog-btn.primary{background:linear-gradient(135deg,#168be8,#0968c7);border-color:#299bf1;color:#fff;box-shadow:0 7px 18px rgba(0,111,210,.25)}.app-dialog-btn.secondary{background:#14263a;border-color:#38536d;color:#c9d9e8}.app-dialog-btn:hover{transform:translateY(-1px);filter:brightness(1.07)}
+@keyframes appDialogIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+@media(max-width:700px){#data .table th:last-child,#data .table td:last-child{width:360px!important;min-width:360px!important}.app-dialog-card{padding:20px}.app-dialog-icon{flex-basis:40px;width:40px;height:40px}}
+
+/* V8: perbaikan kontras seluruh label/keterangan pada form tema gelap — visual only */
+.modal-box .field label,
+.modal-box .field label small,
+.modal-box .form > .field > label {
+  color:#e6f2ff !important;
+  font-weight:800 !important;
+  text-shadow:0 1px 2px rgba(0,0,0,.55) !important;
+  letter-spacing:.15px !important;
+}
+.modal-box .field label small {
+  color:#9fc9ee !important;
+  font-weight:700 !important;
+}
+.modal-box .field > small,
+.modal-box .form small {
+  color:#9bb9d6 !important;
+  font-weight:500 !important;
+}
+#input .field label, #saleModal .field label { color:#e6f2ff !important; }
+#input .field label small, #saleModal .field label small { color:#9fc9ee !important; }
+
+</style>
+
+<style id="v10-biaya-toko-fix">
+/* V10 - Biaya Lain-lain per Toko */
+#expenses .expense-form-card{background:#081525!important;border:1px solid #234667!important;border-radius:12px!important;padding:16px!important}
+#expenses .expense-form-card .field label{color:#e8f4ff!important;font-weight:900!important;letter-spacing:.35px!important;text-shadow:0 1px 3px rgba(0,0,0,.65)!important}
+#expenses .expense-form-card .field label::after{color:#72c9ff!important}
+#expenses .expense-form-card .field input,#expenses .expense-form-card .field select{background:#f8fbff!important;color:#142238!important;border:1px solid #8ca8c4!important}
+#expenses .expense-form-card .field input::placeholder{color:#657b92!important;opacity:1!important}
+#expenses .expense-store-help{display:block;margin-top:5px;color:#9fc9ed!important;font-size:10px!important;font-weight:700!important}
+#expenses .expense-filter-title{color:#dceeff!important;font-weight:900!important}
+#expenses .expense-filter-title label{color:#dceeff!important}
+#expenses .expense-table th{background:#102b4a!important;color:#dff2ff!important}
+#expenses .expense-table td{background:#081525!important;color:#d9e9f8!important;border-color:#1e3b5a!important}
+#expenses .expense-table td.keterangan-cell{color:#e8f4ff!important;background:#091b30!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;line-height:1.5!important}
+#expenses .expense-table td.store-cell{color:#9ed7ff!important;font-weight:900!important;white-space:nowrap!important}
+#expenses .expense-total-bar{background:#071323!important;color:#d9ecff!important}
+#expenses .expense-total-bar strong{color:#ff7185!important}
+#report .report-store-filter label{color:#dceeff!important;font-weight:900!important}
+#report .report-store-filter select{font-weight:800!important}
+</style>
+</head>
+<body>
+<div id="login" class="login"><div class="loginbox"><div style="font-size:35px">🎮</div><h1>Login Admin</h1><p>Website Laporan Penjualan Akun</p><form onsubmit="login(event)"><input id="lu" placeholder="Username" value="" required><input id="lp" type="password" placeholder="Password" value="" required><button class="btn blue" style="width:100%;margin-top:8px">Masuk</button></form><div id="lerr" style="color:#dc2626;font-size:12px"></div></div></div>
+<div id="app" class="hidden">
+<header class="top"><div class="brand"><div class="brand-mark">A</div><div><h1>ACCOUNT MANAGER</h1><small>ACCOUNT • INVENTORY • PROFIT</small></div></div><div class="top-center"><span class="live-dot"></span><span>SISTEM AKTIF</span></div><div class="actions"><button class="btn blue" onclick="openInputModal()">＋ <span>Input Akun</span></button><button class="btn light" onclick="exportExcel()">📊 <span>Export Excel</span></button><button class="btn dark" onclick="window.print()">🖨 <span>Print</span></button><button class="btn red" onclick="logout()">↪ <span>Keluar</span></button></div></header>
+<main class="app-shell"><aside class="sidebar"><div class="side-brand"><div class="side-logo">A</div><div><span>CONTROL CENTER</span></div></div><div class="side-profile"><div class="avatar">A</div><div><b>Admin</b><span>Administrator</span></div><span class="online"></span></div><div class="tabs">
+<button id="td" class="tab active" onclick="tab('data')">📋 Data Penjualan</button>
+<button id="tr" class="tab" onclick="tab('report')">📊 Laporan & Keuntungan</button><button id="ts" class="tab" onclick="tab('settings')">⚙️ Pengaturan</button><button id="ttoko" class="tab" onclick="tab('toko')">🏪 Toko</button><button id="te" class="tab" onclick="tab('expenses')">💸 Biaya Lain-lain</button><button id="tdb" class="tab" onclick="tab('database')">🗄️ Koneksi Database</button><button id="tu" class="tab admin-only" onclick="tab('users')">👥 Manajemen User</button>
+</div><div class="side-footer"><div class="side-status"><span></span><div><b>System Online</b><small>All services operational</small></div></div><div class="side-version">ACCOUNT MANAGER <b>2026</b></div></div></aside><div class="content-area">
+
+<section id="data" class="panel">
+<div id="inventoryAvailableSummary" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;padding:14px;background:#f8fafc;border-bottom:1px solid #d3dbe4">
+  <div style="background:#fff;border:1px solid #cbd5e1;border-left:4px solid #159447;border-radius:9px;padding:15px">
+    <div style="font-size:11px;color:#64748b;font-weight:800;letter-spacing:.4px">TOTAL AKUN BELUM TERJUAL</div>
+    <div id="availableAccountCount" style="font-size:27px;font-weight:900;color:#13283c;margin-top:6px">— akun</div>
+    <div style="font-size:11px;color:#64748b;margin-top:4px">Tidak termasuk akun terjual dan hackback</div>
+  </div>
+  <div style="background:#fff;border:1px solid #cbd5e1;border-left:4px solid #1677e8;border-radius:9px;padding:15px">
+    <div style="font-size:11px;color:#64748b;font-weight:800;letter-spacing:.4px">TOTAL NOMINAL MODAL AKUN TERSEDIA</div>
+    <div id="availableAccountValue" style="font-size:24px;font-weight:900;color:#13283c;margin-top:6px">—</div>
+    <div style="font-size:11px;color:#64748b;margin-top:4px">Akumulasi harga beli akun yang belum terjual</div>
+  </div>
+</div><div class="head"><div><h2>INFORMASI DETAIL AKUN & AKUN TERJUAL</h2></div><small id="count"></small></div><div class="toolbar"><input id="q" class="search" placeholder="🔎 Cari kode, email, kode cadangan, jenis, pembeli, nomor pesanan..." oninput="load()"><select id="fs" onchange="load()"><option value="">Semua Status</option><option>Sold</option><option>Available</option><option>HB</option></select><select id="fj" onchange="load()"><option value="">Semua Jenis</option></select><select id="ftoko" onchange="load()"><option value="">Semua Toko</option></select><select id="fb" onchange="load()"><option value="">Semua Bukti</option><option value="belum">🔴 Belum</option><option value="screenshot">🟡 Screenshot</option><option value="upload">🟢 Upload</option></select><label style="display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700">Dari <input id="dateFrom" type="date" onchange="load();stats()" style="padding:9px;border:1px solid #bcc8d4;border-radius:7px"></label><label style="display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700">Sampai <input id="dateTo" type="date" onchange="load();stats()" style="padding:9px;border:1px solid #bcc8d4;border-radius:7px"></label><button class="btn dark" type="button" onclick="clearDateFilter()">Reset Tanggal</button></div><div style="padding:10px 12px;background:#f8fafc;border-bottom:1px solid #d3dbe4;font-size:12px;font-weight:700">Filter tanggal penjualan: <span id="filterText">Semua tanggal</span></div><div class="tablewrap"><table class="table"><thead><tr><th>No</th><th>Status</th><th>Bukti</th><th>Kode Akun</th><th>Tanggal Beli</th><th>Jenis</th><th>Harga Beli</th><th>Informasi Akun</th><th>Kode Cadangan</th><th>Metode Beli</th><th>Toko</th><th>Tempat Jual</th><th>Tgl Terjual</th><th>Tgl Konfirmasi</th><th>Pembayaran</th><th>Garansi</th><th class="y">Pembeli</th><th class="y">No Pesanan</th><th class="y">Harga Jual</th><th class="y">Potongan</th><th class="y">Diterima</th><th class="y">Keuntungan</th><th>Aksi</th></tr></thead><tbody id="tbody"></tbody></table></div></section>
+
+<div id="input" class="modal-overlay hidden"><div class="modal-box"><div class="head"><h2 id="ft">INPUT DATA AKUN</h2><button type="button" class="btn light" onclick="closeInputModal()">✕ Tutup</button></div><form id="dataForm" class="form" onsubmit="saveForm(event)"><input type="hidden" id="id"><div class="grid">
+<div class="field"><label>Kode Akun *</label><div class="code-builder"><span id="kodePrefix">ML-</span><input id="kode_nomor" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="Masukkan angka saja" required oninput="updateKode()"><input id="kode" type="hidden"></div><small style="display:block;margin-top:4px;color:#64748b">Jenis akun menentukan awalan kode secara otomatis.</small></div><div class="field"><label>Tanggal Beli *</label><input id="tanggal_beli" type="date" required></div><div class="field"><label>Jenis Akun *</label><select id="jenis" onchange="updateKodePrefix()"></select></div><div class="field"><label>Harga Beli *</label><input id="harga_beli" class="money-input" inputmode="numeric" autocomplete="off" placeholder="Rp 0" required oninput="formatMoneyField(this)"></div>
+<div class="field span2"><label>Informasi Akun</label><textarea id="info" placeholder="Email, password, recovery, catatan..."></textarea></div>
+<div class="field"><label>Kode Cadangan Login</label><textarea id="kode_cadangan" rows="10" oninput="cleanBackupTextarea()" placeholder="99987271
+15686340
+20482081
+74075855
+61976075
+25557048
+69489818
+38110506
+17575420
+30174066" style="resize:vertical;line-height:1.55;font-family:monospace"></textarea><small style="display:block;margin-top:6px;color:#64748b">Masukkan maksimal 10 kode, satu kode per baris. Setiap kode harus tepat 8 digit angka.</small></div><div class="field"><label>Metode Pembelian</label><select id="metode_beli"></select></div></div><div class="formactions"><button type="submit" class="btn green">💾 Simpan</button><button type="button" class="btn" onclick="resetForm()">Reset</button></div></form></div></div>
+
+<div id="saleModal" class="modal-overlay hidden"><div class="modal-box"><div class="head"><h2 id="saleTitle">MENU PENJUALAN</h2><button type="button" class="btn light" onclick="closeSaleModal()">✕ Tutup</button></div><form id="saleForm" class="form" onsubmit="saveSale(event)"><input type="hidden" id="sale_id"><div class="sale-account-info" id="saleAccountInfo"></div><div class="grid"><div class="field"><label>Toko Penjualan *</label><select id="tokoPenjualan" required></select></div><div class="field"><label>Tempat Penjualan</label><select id="tempat" onchange="applySaleRules()"></select></div><div class="field"><label>Tanggal Terjual</label><input id="tanggal_jual" type="date"></div><div class="field"><label>Tanggal Konfirmasi</label><input id="tanggal_konfirmasi" type="date"></div><div class="field"><label>Metode Pembayaran</label><select id="metode_bayar" onchange="applySaleRules()"></select></div><div class="field"><label>Garansi (hari) <small style="color:#64748b">otomatis</small></label><input id="garansi" type="number" min="0" value="0" readonly></div><div class="field"><label>Nama Pembeli</label><input id="pembeli"></div><div class="field"><label>Nomor Pesanan</label><input id="pesanan"></div><div class="field"><label>Harga Terjual</label><input id="harga_jual" class="money-input" inputmode="numeric" autocomplete="off" placeholder="Rp 0" oninput="formatMoneyField(this);calc()"></div><div class="field"><label>Potongan <small style="color:#64748b">otomatis</small></label><input id="potongan" class="money-input" inputmode="numeric" autocomplete="off" value="Rp 0" readonly></div><div class="field"><label>Diterima Bersih</label><input id="diterima" class="money-input" readonly></div><div class="field"><label>Keuntungan</label><input id="keuntungan" class="money-input" readonly></div></div><div class="formactions"><button class="btn green">💾 Simpan Penjualan</button></div></form></div></div>
+
+<section id="users" class="panel hidden admin-only-panel"><div class="head"><div><h2>👥 MANAJEMEN USER</h2><small>Kelola akun login, Role Admin/Staff, status aktif dan password.</small></div><button class="btn light" onclick="loadUsers()">↻ Muat Ulang</button></div><div class="user-manager"><div class="user-hero"><div><div class="eyebrow">ACCESS CONTROL</div><h3>Pengguna Aplikasi</h3><p>Buat akun Staff untuk operasional harian atau Admin untuk akses penuh.</p></div><div class="role-legend"><span class="role-badge admin">ADMIN</span><span class="role-badge staff">STAFF</span></div></div><div class="user-form-card"><h3>＋ Tambah User</h3><div class="user-form-grid"><div class="field"><label>Username *</label><input id="newUserUsername" placeholder="contoh: kasir01" autocomplete="off"></div><div class="field"><label>Password *</label><input id="newUserPassword" type="password" placeholder="Minimal 6 karakter" autocomplete="new-password"></div><div class="field"><label>Role *</label><select id="newUserRole"><option value="staff">Staff</option><option value="admin">Admin</option></select></div><div class="field user-form-action"><button class="btn blue" onclick="addUser()">＋ Buat User</button></div></div><div id="userError" class="user-error hidden"></div></div><div class="user-table-card"><div class="user-table-title"><div><b>Daftar Pengguna</b><small id="userCount">0 user</small></div><input id="userSearch" class="search" placeholder="🔎 Cari username..." oninput="renderUsers()"></div><div class="tablewrap"><table class="table user-table"><thead><tr><th>No</th><th>Username</th><th>Role</th><th>Status</th><th>Dibuat</th><th>Aksi</th></tr></thead><tbody id="userRows"></tbody></table></div></div></div></section>
+<section id="database" class="panel hidden"><div class="head"><div><h2>🗄️ KONEKSI DATABASE</h2><small>Kelola koneksi PostgreSQL tanpa mengubah source code. Koneksi baru akan diuji sebelum diaktifkan.</small></div><button class="btn light" onclick="loadDbStatus()">↻ Cek Koneksi</button></div><div class="settings-grid"><div class="settings-card" style="grid-column:1/-1"><h3>📡 Status Database Saat Ini</h3><div id="dbStatusBox" style="padding:14px;background:#f8fafc;border:1px solid #dbe3ec;border-radius:10px;margin-bottom:15px">Memeriksa koneksi...</div><div class="grid"><div class="field span2"><label>PostgreSQL DATABASE_URL</label><input id="dbUrl" type="password" autocomplete="off" placeholder="postgresql://username:password@host:5432/database?sslmode=require"></div></div><div class="formactions"><button class="btn blue" onclick="testDbConnection()">🔎 Test Koneksi</button><button class="btn green" onclick="saveDbConnection()">💾 Simpan & Aktifkan</button><button class="btn" onclick="useBootstrapDb()">↩️ Gunakan DATABASE_URL Vercel</button></div><div style="margin-top:14px;padding:12px;background:#fff7ed;border:1px solid #fed7aa;border-radius:9px;font-size:12px;line-height:1.6"><b>Penting:</b> V3.9.1 tetap membutuhkan <code>DATABASE_URL</code> sebagai koneksi bootstrap di Environment Variables Vercel. Koneksi yang disimpan dari halaman ini dienkripsi di database bootstrap dan akan dipulihkan saat aplikasi restart/redeploy. Jangan kirim connection string ke orang lain.</div></div></div></section>
+<section id="settings" class="panel hidden">
+<div class="head"><div><h2>⚙️ PENGATURAN</h2><small>Kelola master data aplikasi dengan cepat dan terstruktur.</small></div><button class="btn light" onclick="loadSettings()">↻ Muat Ulang</button></div>
+<div class="settings-premium">
+  <div class="settings-hero">
+    <div><div class="eyebrow">MASTER DATA CONTROL</div><h3>Pengaturan Sistem</h3><p>Semua data di bawah ini digunakan otomatis pada input akun dan transaksi penjualan.</p></div>
+    <div class="settings-hero-icon">⚙️</div>
+  </div>
+  <div class="settings-cards-premium">
+    <div class="settings-card-premium">
+      <div class="card-head"><div class="card-icon">🎮</div><div><h3>Jenis Akun</h3><span class="sub">Nama game dan prefix kode akun</span></div></div>
+      <div class="card-body"><div class="settings-add-premium"><input id="newJenisNama" placeholder="Nama jenis akun"><input id="newJenisPrefix" placeholder="Prefix contoh ML-"><button class="btn blue" onclick="addSetting('jenis')">＋ Tambah</button></div><div class="settings-section-title"><b>Daftar jenis akun</b><span>Nama • Prefix • Aksi</span></div><div id="jenisSettings" class="settings-list-premium"></div><div class="settings-tip">Prefix akan digunakan otomatis saat membuat <b>Kode Akun</b>.</div></div>
+    </div>
+    <div class="settings-card-premium">
+      <div class="card-head"><div class="card-icon">🛒</div><div><h3>Tempat Penjualan</h3><span class="sub">Atur platform dan potongan transaksi</span></div></div>
+      <div class="card-body"><div class="settings-add-premium"><input id="newTempatNama" placeholder="Tempat penjualan"><input id="newTempatPot" type="number" min="0" max="100" step="0.01" placeholder="Potongan %"><button class="btn blue" onclick="addSetting('tempat')">＋ Tambah</button></div><div class="settings-section-title"><b>Daftar tempat penjualan</b><span>Platform • Potongan</span></div><div id="tempatSettings" class="settings-list-premium"></div><div class="settings-tip">Potongan otomatis dihitung berdasarkan <b>Harga Terjual</b> saat transaksi.</div></div>
+    </div>
+    <div class="settings-card-premium">
+      <div class="card-head"><div class="card-icon">💳</div><div><h3>Metode Pembelian</h3><span class="sub">Sumber atau cara memperoleh akun</span></div></div>
+      <div class="card-body"><div class="settings-add-premium single"><input id="newBeliNama" placeholder="Contoh: Reseller, Supplier, Facebook"><button class="btn blue" onclick="addSetting('metode_beli')">＋ Tambah</button></div><div class="settings-section-title"><b>Daftar metode pembelian</b><span>Nama • Aksi</span></div><div id="beliSettings" class="settings-list-premium"></div></div>
+    </div>
+    <div class="settings-card-premium">
+      <div class="card-head"><div class="card-icon">💰</div><div><h3>Metode Pembayaran</h3><span class="sub">Pembayaran dan masa garansi otomatis</span></div></div>
+      <div class="card-body"><div class="settings-add-premium"><input id="newBayarNama" placeholder="Metode pembayaran"><input id="newBayarGaransi" type="number" min="0" placeholder="Garansi hari"><button class="btn blue" onclick="addSetting('metode_bayar')">＋ Tambah</button></div><div class="settings-section-title"><b>Daftar metode pembayaran</b><span>Metode • Garansi</span></div><div id="bayarSettings" class="settings-list-premium"></div><div class="settings-tip">Garansi akan terisi otomatis ketika metode pembayaran dipilih pada form penjualan.</div></div>
+    </div>
+  </div>
+</div></section>
+<section id="toko" class="panel hidden">
+  <div class="head"><div><h2>🏪 TOKO SAYA</h2><small>Tambah toko manual. Toko ini terpisah dari Tempat Penjualan.</small></div><button class="btn light" type="button" onclick="loadToko()">↻ Muat Ulang</button></div>
+  <div style="padding:20px;background:#fff">
+    <div style="border:1px solid #dbe3ec;border-radius:12px;padding:18px;background:#f8fafc;margin-bottom:18px">
+      <h3 style="margin:0 0 12px;color:#172033">➕ Tambah Toko Manual</h3>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <input id="newTokoNama" type="text" placeholder="Nama toko, contoh: MFIStore" style="height:42px;min-width:300px;padding:0 12px;border:1px solid #bcc8d4;border-radius:8px;background:#fff;color:#172033">
+        <button class="btn blue" type="button" onclick="addToko()">＋ Tambah Toko</button>
+      </div>
+      <div id="tokoError" style="display:none;margin-top:10px;color:#b91c1c;font-weight:700"></div>
+    </div>
+    <div style="border:1px solid #dbe3ec;border-radius:12px;overflow:hidden;background:#fff">
+      <div style="padding:14px 16px;background:#eef4fa;font-weight:800;color:#172033">📋 Daftar Toko</div>
+      <div id="tokoSettings" style="padding:0;min-height:80px"><div style="padding:20px;color:#64748b">Memuat daftar toko...</div></div>
+    </div>
+  </div>
+</section><section id="expenses" class="panel hidden"><div class="head"><div><h2>💸 BIAYA LAIN-LAIN <span style="font-size:10px;color:#72c9ff;font-weight:900;letter-spacing:.5px">PER TOKO</span></h2><small>Setiap biaya wajib dipilihkan toko agar perhitungan keuntungan bersih dapat dipisahkan per toko.</small></div><button class="btn light" onclick="loadExpenses()">↻ Muat Ulang</button></div><div class="form expense-form-card" style="border-bottom:1px solid #234667"><div class="grid"><div class="field"><label>TOKO BIAYA *</label><select id="expenseToko" required></select><small class="expense-store-help">Contoh: AMF GAMESTORE</small></div><div class="field"><label>Tanggal *</label><input id="expenseTanggal" type="date"></div><div class="field"><label>Jenis Biaya *</label><input id="expenseJenis" placeholder="Contoh: Iklan, Beli Gmail"></div><div class="field span2"><label>Keterangan</label><input id="expenseKeterangan" placeholder="Contoh: Iklan Facebook bulan September"></div><div class="field"><label>Jumlah *</label><input id="expenseJumlah" class="money-input" inputmode="numeric" placeholder="Rp 0" oninput="formatMoneyField(this)"></div></div><div class="formactions"><button class="btn green" onclick="saveExpense()">💾 Simpan Biaya</button><button class="btn" type="button" onclick="resetExpenseForm()">Reset</button></div></div><div class="toolbar expense-filter-title"><input id="expenseSearch" class="search" placeholder="🔎 Cari toko, jenis atau keterangan..." oninput="loadExpenses()"><select id="expenseFilterToko" onchange="loadExpenses()"><option value="">Semua Toko</option></select><label style="display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:#d9ecff">Dari <input id="expenseFrom" type="date" onchange="loadExpenses()" style="padding:9px;border:1px solid #bcc8d4;border-radius:7px"></label><label style="display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:#d9ecff">Sampai <input id="expenseTo" type="date" onchange="loadExpenses()" style="padding:9px;border:1px solid #bcc8d4;border-radius:7px"></label></div><div class="expense-total-bar" style="padding:12px;background:#071323;color:#d9ecff;font-weight:800;border-top:1px solid #1b3451;border-bottom:1px solid #1b3451">Total Biaya: <span id="expenseTotal" style="color:#ff6b7f">Rp 0</span></div><div class="tablewrap" style="max-height:55vh"><table class="table expense-table" style="min-width:1050px"><thead><tr><th>No</th><th>Toko</th><th>Tanggal</th><th>Jenis Biaya</th><th>Keterangan</th><th>Jumlah</th><th>Aksi</th></tr></thead><tbody id="expenseRows"></tbody></table></div></section><section id="report" class="panel hidden unified-report">
+  <div class="report-title">
+    <div>
+      <h2>📊 LAPORAN PENJUALAN & KEUNTUNGAN</h2>
+      <small>Omzet, potongan, keuntungan kotor, keuntungan bersih dan laporan bulanan dalam satu menu</small>
+    </div>
+  </div>
+
+  <div class="report-filter">
+    <div class="date-box">
+      <div class="date-row"><span>Dari tanggal</span><input id="reportFrom" type="date"></div>
+      <div class="date-row"><span>Sampai tanggal</span><input id="reportTo" type="date"></div>
+    </div>
+    <div class="date-note">* Berdasarkan<br>tanggal<br>penjualan</div><div><label style="display:block;font-size:11px;font-weight:800;margin-bottom:5px">Jenis Akun</label><select id="reportJenis" style="width:100%;padding:10px;border:1px solid #bcc8d4;border-radius:7px;font-weight:700"><option value="">Semua Jenis Akun</option></select></div><div class="report-store-filter"><label style="display:block;font-size:11px;font-weight:800;margin-bottom:5px">Toko Penjualan</label><select id="reportToko" onchange="loadReport()" style="width:100%;padding:10px;border:1px solid #bcc8d4;border-radius:7px;font-weight:700"><option value="">Semua Toko</option></select></div>
+    <button class="btn dark" onclick="loadReport()">🔎 Tampilkan</button>
+    <button class="btn" onclick="resetReport()">Reset</button>
+  </div>
+
+  <div class="report-summary">
+    <div class="summary-item modal"><div class="summary-label">Modal</div><div id="rModal" class="summary-value">Rp 0</div></div>
+    <div class="summary-item pot"><div class="summary-label">Potongan</div><div id="rPotongan" class="summary-value">Rp 0</div></div>
+    <div class="summary-item omzet"><div class="summary-label">Hasil Penjualan<br><span>(belum terpotong admin)</span></div><div id="rOmzet" class="summary-value">Rp 0</div></div>
+    <div class="summary-item gross"><div class="summary-label">Keuntungan Kotor</div><div id="rKotor" class="summary-value">Rp 0</div></div>
+    <div class="summary-item net"><div class="summary-label">Keuntungan Bersih Penjualan (SOLD)</div><div id="rBersihSold" class="summary-value">Rp 0</div><small class="summary-note">Diterima bersih − modal SOLD</small></div><div class="summary-item" style="background:#eef6ff;border-color:#bfdbfe"><div class="summary-label">Keuntungan Bersih Akhir</div><div id="rBersihAkhir" class="summary-value" style="color:#166534">Rp 0</div><small class="summary-note">SOLD − biaya − hackback</small></div><div class="summary-item" style="background:#fff7ed;border-color:#fed7aa"><div class="summary-label">Biaya Lain-lain</div><div id="rBiaya" class="summary-value" style="color:#c2410c">Rp 0</div></div>
+    <div class="summary-item" style="background:#fff1f2;border-color:#fecaca"><div class="summary-label">Kerugian Hackback</div><div id="rHackback" class="summary-value" style="color:#dc2626">Rp 0</div></div>
+  </div>
+
+  <div class="inventory-filter">
+    <div><label>FILTER TOTAL AKUN — JENIS AKUN</label><select id="inventoryJenis"><option value="">Semua Jenis Akun</option></select></div>
+    <div><label>FILTER TOTAL AKUN — TOKO</label><select id="inventoryToko"><option value="">Semua Toko</option></select></div>
+    <div><label>TERJUAL — DARI TANGGAL</label><input id="inventoryFrom" type="date"></div>
+    <div><label>TERJUAL — SAMPAI TANGGAL</label><input id="inventoryTo" type="date"></div>
+    <button class="btn dark" onclick="loadInventorySummary()">🔎 Tampilkan Total Akun</button>
+  </div>
+
+  <div class="inventory-summary">
+    <div class="inventory-card available"><div><div class="inventory-title">Total Akun Tersedia</div><div class="inventory-sub">Belum terjual dan belum HB</div></div><div id="rAvailable" class="inventory-value">0</div></div>
+    <div class="inventory-card hb"><div><div class="inventory-title">Total Akun ke HB</div><div class="inventory-sub">Status Hackback</div></div><div id="rTotalHB" class="inventory-value">0</div></div>
+    <div class="inventory-card sold"><div><div class="inventory-title">Total Akun Terjual</div><div class="inventory-sub">SOLD berdasarkan tanggal penjualan</div></div><div id="rTotalSold" class="inventory-value">0</div></div>
+  <div class="inventory-filter-note">ℹ️ Filter tanggal di atas hanya memengaruhi <b>Total Akun Terjual</b>. Total HB dan Total Tersedia dihitung otomatis dari akun yang tidak terjual.</div>
+  </div>
+
+  <div class="report-info">
+    <b id="reportStoreLabel">Toko: Semua Toko</b>
+    <b id="reportPeriod">Periode: semua tanggal</b>
+    <span id="reportCount">0 transaksi terjual</span><span id="reportHB" style="color:#dc2626;font-weight:800">0 HB</span>
+  </div>
+
+  <div class="monthly-head" style="margin-top:6px">
+    <h3>📋 DETAIL DATA AKUN & PENJUALAN</h3>
+    <small>Data akun yang terjual pada periode yang dipilih</small>
+  </div>
+  <div class="report-detail-wrap">
+    <table class="table report-detail">
+      <thead><tr>
+        <th>No</th><th>Kode Akun</th><th>Tanggal Beli</th><th>Jenis Akun</th><th>Bukti</th><th>Harga Beli</th>
+        <th>Informasi Akun</th><th>Kode Cadangan</th><th>Metode Beli</th><th>Toko</th><th>Tempat Jual</th>
+        <th>Tanggal Jual</th><th>Tanggal Konfirmasi</th><th>Pembayaran</th><th>Garansi</th>
+        <th>Pembeli</th><th>No Pesanan</th><th>Harga Jual</th><th>Potongan</th><th>Diterima</th><th>Keuntungan</th>
+      </tr></thead>
+      <tbody id="reportDetails"></tbody>
+    </table>
+  </div>
+
+  <div class="monthly-head">
+    <h3>📅 LAPORAN BULANAN</h3>
+    <small>Ringkasan berdasarkan bulan penjualan</small>
+  </div>
+  <div class="monthly-wrap">
+    <table class="month">
+      <thead><tr>
+        <th>Bulan</th><th>Jumlah Terjual</th><th>Modal</th><th>Potongan</th>
+        <th>Hasil Penjualan</th><th>Keuntungan Kotor</th><th>Biaya Lain-lain</th><th>Keuntungan Bersih</th>
+      </tr></thead>
+      <tbody id="months"></tbody>
+    </table>
+  </div>
+</section>
+</div></main></div>
+<div id="appDialog" class="app-dialog hidden" aria-hidden="true">
+  <div class="app-dialog-backdrop" onclick="appDialogBackdrop(event)"></div>
+  <div class="app-dialog-card" role="dialog" aria-modal="true" aria-labelledby="appDialogTitle">
+    <div class="app-dialog-icon" id="appDialogIcon">✓</div>
+    <div class="app-dialog-content">
+      <div class="app-dialog-kicker" id="appDialogKicker">NOTIFIKASI SISTEM</div>
+      <h3 id="appDialogTitle">Informasi</h3>
+      <div id="appDialogMessage" class="app-dialog-message"></div>
+      <div id="appDialogInputWrap" class="app-dialog-input-wrap hidden"><input id="appDialogInput" autocomplete="off"></div>
+      <div class="app-dialog-actions">
+        <button type="button" class="app-dialog-btn secondary hidden" id="appDialogCancel">Batal</button>
+        <button type="button" class="app-dialog-btn primary" id="appDialogOk">OK</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const $=id=>document.getElementById(id), rp=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(n)||0);
+function moneyValue(v){const s=String(v??'').replace(/[^0-9]/g,'');return s?Number(s):0}
+function formatRupiahInput(v){const n=moneyValue(v);return n?('Rp '+new Intl.NumberFormat('id-ID',{maximumFractionDigits:0}).format(n)):'Rp 0'}
+function formatMoneyField(el){el.value=formatRupiahInput(el.value)}
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+let appDialogResolver=null;
+let appDialogMode='alert';
+function openAppDialog({title='Informasi',message='',type='alert',input=false,inputValue='',okText='OK',cancelText='Batal',icon='✓'}={}){
+  const overlay=$('appDialog'); if(!overlay)return Promise.resolve(type==='confirm'?false:null);
+  if(appDialogResolver){try{appDialogResolver(null)}catch(e){}}
+  appDialogMode=type; $('appDialogTitle').textContent=title; $('appDialogMessage').textContent=message; $('appDialogIcon').textContent=icon; $('appDialogOk').textContent=okText; $('appDialogCancel').textContent=cancelText;
+  $('appDialogCancel').classList.toggle('hidden',type==='alert'); $('appDialogInputWrap').classList.toggle('hidden',!input); $('appDialogInput').value=inputValue??'';
+  overlay.classList.remove('hidden'); overlay.setAttribute('aria-hidden','false'); document.body.classList.add('dialog-open');
+  setTimeout(()=>input?$('appDialogInput').focus():$('appDialogOk').focus(),30);
+  return new Promise(resolve=>{appDialogResolver=resolve});
+}
+function closeAppDialog(result){const overlay=$('appDialog');if(!overlay)return;overlay.classList.add('hidden');overlay.setAttribute('aria-hidden','true');document.body.classList.remove('dialog-open');const r=appDialogResolver;appDialogResolver=null;if(r)r(result)}
+function appDialogBackdrop(e){if(e.target===$('appDialog'))closeAppDialog(appDialogMode==='confirm'?false:null)}
+$('appDialogOk')?.addEventListener('click',()=>{if(appDialogMode==='prompt')closeAppDialog($('appDialogInput').value);else closeAppDialog(appDialogMode==='confirm'?true:true)});
+$('appDialogCancel')?.addEventListener('click',()=>closeAppDialog(appDialogMode==='confirm'||appDialogMode==='prompt'?null:false));
+document.addEventListener('keydown',e=>{const o=$('appDialog');if(!o||o.classList.contains('hidden'))return;if(e.key==='Escape')closeAppDialog(appDialogMode==='confirm'||appDialogMode==='prompt'?null:false);if(e.key==='Enter'&&appDialogMode==='prompt'&&document.activeElement===$('appDialogInput'))closeAppDialog($('appDialogInput').value)});
+function appAlert(message,title='Informasi'){return openAppDialog({title,message,type:'alert',icon:'✓',okText:'Mengerti'})}
+function appConfirm(message,title='Konfirmasi'){return openAppDialog({title,message,type:'confirm',icon:'?',okText:'Lanjutkan',cancelText:'Batal'})}
+function appPrompt(message,title='Input',value=''){return openAppDialog({title,message,type:'prompt',input:true,inputValue:value,icon:'✎',okText:'Simpan',cancelText:'Batal'})}
+
+async function api(url,opt={}){const r=await fetch(url,opt);if(r.status===401){showLogin();throw Error("login")};if(!r.ok)throw Error(await r.text());return r.json()}
+let CURRENT_USER=null;let USERS=[];
+function applyRoleUI(){const isAdmin=CURRENT_USER?.role==='admin';document.querySelectorAll('.admin-only').forEach(el=>el.style.display=isAdmin?'':'none');if(!isAdmin && $('users') && !$('users').classList.contains('hidden'))tab('data');}
+function fmtDate(v){try{return v?new Date(v).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}):'-'}catch{return '-'}}
+async function loadUsers(){if(CURRENT_USER?.role!=='admin')return;try{USERS=await api('/api/users');renderUsers()}catch(e){await appAlert(e.message||'Gagal memuat user')}}
+function renderUsers(){const q=String($('userSearch')?.value||'').toLowerCase();const rows=USERS.filter(x=>x.username.toLowerCase().includes(q));if($('userCount'))$('userCount').textContent=USERS.length+' user';if(!$('userRows'))return;$('userRows').innerHTML=rows.length?rows.map((x,i)=>`<tr><td>${i+1}</td><td><b>${esc(x.username)}</b>${x.id===CURRENT_USER?.id?' <span style="font-size:10px;color:#64748b">(Anda)</span>':''}</td><td><span class="role-badge ${x.role==='admin'?'admin':'staff'}">${x.role==='admin'?'ADMIN':'STAFF'}</span></td><td><span class="status-pill ${x.active?'active':'off'}">${x.active?'Aktif':'Nonaktif'}</span></td><td>${fmtDate(x.created_at)}</td><td><button class="btn blue mini" onclick="editUser(${x.id})">Edit</button> <button class="btn red mini" onclick="deleteUser(${x.id})" ${x.id===CURRENT_USER?.id?'disabled':''}>Hapus</button></td></tr>`).join(''):'<tr><td colspan=6 style="text-align:center;padding:35px;color:#64748b">Tidak ada user</td></tr>'}
+async function addUser(){const username=$('newUserUsername').value.trim(),password=$('newUserPassword').value,role=$('newUserRole').value;try{await api('/api/users',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password,role})});$('newUserUsername').value='';$('newUserPassword').value='';$('newUserRole').value='staff';$('userError').classList.add('hidden');await loadUsers();await appAlert('User berhasil dibuat')}catch(e){$('userError').textContent=e.message||'Gagal membuat user';$('userError').classList.remove('hidden')}}
+async function editUser(id){const u=USERS.find(x=>x.id===id);if(!u)return;const username=u.username;const role=await appPrompt(`Role untuk ${username}: admin / staff`,'Role user',u.role);if(role===null)return;const r=role.toLowerCase().trim();if(!['admin','staff'].includes(r)){await appAlert('Role harus admin atau staff','Validasi');return}const active=await appConfirm(`Status user ${username}: pilih Aktif untuk mempertahankan akses user, atau Batal untuk tidak melanjutkan perubahan.`,'Ubah status user');const password=await appPrompt('Password baru (kosongkan jika tidak diubah):','Password baru','');if(password===null)return;if(password && password.length<6){await appAlert('Password minimal 6 karakter','Validasi');return}try{await api('/api/users/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:r,active,password})});await loadUsers();await appAlert('User berhasil diperbarui')}catch(e){await appAlert(e.message||'Gagal memperbarui user')}}
+async function deleteUser(id){const u=USERS.find(x=>x.id===id);if(!u||id===CURRENT_USER?.id)return;if(!await appConfirm(`Hapus user ${u.username}?`,'Hapus user'))return;try{await api('/api/users/'+id,{method:'DELETE'});await loadUsers();await appAlert('User berhasil dihapus')}catch(e){await appAlert(e.message||'Gagal menghapus user')}}
+const IDLE_LIMIT=30*60*1000;
+let idleTimer=null;
+let idleCheckTimer=null;
+let lastActivityAt=0;
+const IDLE_KEY='mfi_last_activity';
+function markActivity(){if(!CURRENT_USER)return;lastActivityAt=Date.now();try{localStorage.setItem(IDLE_KEY,String(lastActivityAt))}catch(e){}scheduleIdleLogout()}
+function scheduleIdleLogout(){clearTimeout(idleTimer);if(!CURRENT_USER)return;const elapsed=Date.now()-lastActivityAt;const remaining=IDLE_LIMIT-elapsed;if(remaining<=0){autoLogout();return}idleTimer=setTimeout(autoLogout,remaining+50)}
+function stopIdleMonitor(){clearTimeout(idleTimer);clearInterval(idleCheckTimer);idleTimer=null;idleCheckTimer=null;try{localStorage.removeItem(IDLE_KEY)}catch(e){}}
+async function autoLogout(){if(!CURRENT_USER)return;stopIdleMonitor();try{await fetch('/api/logout',{method:'POST',credentials:'same-origin'})}catch(e){}CURRENT_USER=null;showLogin('Anda telah logout otomatis karena tidak ada aktivitas selama 30 menit.')}
+function startIdleMonitor(){stopIdleMonitor();if(!CURRENT_USER)return;let stored=0;try{stored=Number(localStorage.getItem(IDLE_KEY)||0)}catch(e){}lastActivityAt=stored>0?stored:Date.now();try{localStorage.setItem(IDLE_KEY,String(lastActivityAt))}catch(e){}scheduleIdleLogout();idleCheckTimer=setInterval(()=>{if(!CURRENT_USER)return;const shared=Number(localStorage.getItem(IDLE_KEY)||lastActivityAt);lastActivityAt=Math.max(lastActivityAt,shared);if(Date.now()-lastActivityAt>=IDLE_LIMIT)autoLogout();},5000)}
+['click','keydown','mousemove','mousedown','scroll','touchstart','input','change'].forEach(ev=>window.addEventListener(ev,markActivity,{passive:true}));
+window.addEventListener('storage',e=>{if(e.key===IDLE_KEY&&CURRENT_USER){lastActivityAt=Number(e.newValue)||Date.now();scheduleIdleLogout()}});
+async function check(){const x=await fetch('/api/me').then(r=>r.json());if(x.loggedIn){CURRENT_USER=x.user;showApp()}else showLogin()}
+function showLogin(message=''){$('login').classList.remove('hidden');$('app').classList.add('hidden');stopIdleMonitor();if($('lerr'))$('lerr').textContent=message||''}
+function showApp(){$('login').classList.add('hidden');$('app').classList.remove('hidden');applyRoleUI();startIdleMonitor();loadToko();load();stats()}
+async function login(e){e.preventDefault();$('lerr').textContent='';try{await api('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:$('lu').value,password:$('lp').value})});const me=await fetch('/api/me').then(r=>r.json());CURRENT_USER=me.user;markActivity();showApp()}catch(x){$('lerr').textContent=x.message||'Login gagal'}}
+async function logout(){stopIdleMonitor();try{await api('/api/logout',{method:'POST'})}catch(e){}CURRENT_USER=null;showLogin()}
+function tab(t){
+if(t==='input'){openInputModal();return;}
+const pages=['data','report','settings','toko','expenses','database','users'];
+const buttons={data:'td',report:'tr',settings:'ts',toko:'ttoko',expenses:'te',database:'tdb',users:'tu'};
+pages.forEach(x=>$(x).classList.toggle('hidden',x!==t));
+Object.values(buttons).forEach(id=>$(id).classList.remove('active'));
+if($(buttons[t]))$(buttons[t]).classList.add('active');
+// Pastikan menu aktif selalu dimulai dari posisi atas setelah konten yang lain disembunyikan.
+window.scrollTo({top:0,left:0,behavior:'auto'});
+requestAnimationFrame(()=>window.scrollTo({top:0,left:0,behavior:'auto'}));
+if(t==='report')loadReport();if(t==='settings')loadSettings();if(t==='toko')loadToko();if(t==='expenses')loadExpenses();if(t==='database')loadDbStatus();if(t==='users')loadUsers();applyRoleUI();
+}
+function buktiSelect(x){const v=['belum','screenshot','upload'].includes(x.bukti_status)?x.bukti_status:'belum';const labels={belum:'🔴 Belum',screenshot:'🟡 Screenshot',upload:'🟢 Upload'};return `<select class="bukti-select ${v}" onchange="ubahBukti(${x.id},this)"><option value="belum" ${v==='belum'?'selected':''}>🔴 Belum</option><option value="screenshot" ${v==='screenshot'?'selected':''}>🟡 Screenshot</option><option value="upload" ${v==='upload'?'selected':''}>🟢 Upload</option></select>`}
+async function ubahBukti(id,el){const old=el.value;try{await api('/api/sales/'+id+'/bukti',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({bukti_status:old})});el.className='bukti-select '+old;if(!$('fb')||!$('fb').value||$('fb').value===old){}else{await load()}}catch(e){await appAlert(e.message||'Gagal menyimpan status bukti');await load()}}
+async function load(){let p=new URLSearchParams({q:$('q').value,status:$('fs').value,jenis:$('fj').value,tempat:$('ftempat')?.value||'',toko:$('ftoko')?.value||'',bukti:$('fb')?.value||'',from:$('dateFrom').value,to:$('dateTo').value});let rows=await api('/api/sales?'+p);$('filterText').textContent=($('dateFrom').value||$('dateTo').value)?(($('dateFrom').value||'awal')+' s/d '+($('dateTo').value||'akhir')):'Semua tanggal';$('count').textContent=rows.length+' data';$('tbody').innerHTML=rows.length?rows.map((x,i)=>`<tr>
+<td>${i+1}</td><td><span class="status ${x.hackback?'hb':(x.tanggal_jual?'sold':'avail')}">${x.hackback?'HB':(x.tanggal_jual?'Sold':'Available')}</span></td><td>${buktiSelect(x)}</td><td><b>${esc(x.kode)}</b></td><td>${esc(x.tanggal_beli)}</td><td>${esc(x.jenis)}</td><td class="money">${x.hackback?'-':''}${rp(x.harga_beli)}</td><td class="account-info-cell">${esc(x.info||'-')}</td><td class="backup-codes-cell">${(Array.isArray(x.kode_cadangan)?x.kode_cadangan:[x.kode_cadangan||'']).filter(Boolean).map((c,n)=>`<div><span>${n+1}.</span> <b>${esc(c)}</b></div>`).join('')||'-'}</td><td>${esc(x.metode_beli)}</td><td>${esc(x.toko||'-')}</td><td>${esc(x.tempat)}</td><td>${esc(x.tanggal_jual||'-')}</td><td>${esc(x.tanggal_konfirmasi||'-')}</td><td>${esc(x.metode_bayar)}</td><td>${x.garansi} hari</td><td>${esc(x.pembeli||'-')}</td><td>${esc(x.pesanan||'-')}</td><td class="money">${rp(x.harga_jual)}</td><td class="money">${rp(x.potongan)}</td><td class="money"><b>${rp(x.diterima)}</b></td><td class="money"><b style="color:${x.keuntungan>=0?'#15803d':'#dc2626'}">${rp(x.keuntungan)}</b></td><td><div class="action-row"><button class="btn blue mini edit-action" onclick='editAccount(${JSON.stringify(x)})'>Edit</button><button class="btn green mini sale-action" onclick='openSale(${JSON.stringify(x)})'>Penjualan</button><button class="btn reset-sale-btn mini" onclick="resetSaleData(${x.id},'${esc(x.kode)}')" ${(!x.tanggal_jual&&!x.hackback&&!Number(x.harga_jual))?'disabled':''}>↺ Reset</button><label class="hackback-action" title="Tandai akun sebagai Hackback"><input type="checkbox" ${x.hackback?'checked':''} onchange="toggleHackback(${x.id},this.checked)">HB</label><button class="btn red mini delete-action" onclick="del(${x.id})">Hapus</button></div></td></tr>`).join(''):'<tr><td colspan="22" style="text-align:center;padding:30px">Belum ada data</td></tr>'}
+async function refreshAvailableAccountSummary(){
+  try{
+    // Ambil seluruh inventaris tanpa filter tanggal/status pada tabel.
+    const rows=await api('/api/sales');
+    const available=(Array.isArray(rows)?rows:[]).filter(x=>!x.tanggal_jual&&!x.hackback);
+    const totalModal=available.reduce((sum,x)=>sum+Math.max(0,Number(x.harga_beli)||0),0);
+    const countEl=$('availableAccountCount'),valueEl=$('availableAccountValue');
+    if(countEl)countEl.textContent=available.length.toLocaleString('id-ID')+' akun';
+    if(valueEl)valueEl.textContent=rp(totalModal);
+  }catch(e){
+    console.warn('Ringkasan akun tersedia gagal dimuat:',e.message||e);
+    const countEl=$('availableAccountCount'),valueEl=$('availableAccountValue');
+    if(countEl)countEl.textContent='Gagal dimuat';
+    if(valueEl)valueEl.textContent='Gagal dimuat';
+  }
+}
+async function stats(){try{await refreshAvailableAccountSummary();let p=new URLSearchParams({from:$('dateFrom')?.value||'',to:$('dateTo')?.value||'',toko:$('ftoko')?.value||''});let x=await api('/api/stats?'+p);const set=(id,v)=>{const el=$(id);if(el)el.textContent=v};set('stTotal',x.total);set('stSold',x.sold);set('stOmzet',rp(x.omzet));set('stPotongan',rp(x.potongan));set('stKotor',rp(x.untungKotor));set('stProfit',rp(x.untungBersih))}catch(e){console.warn('Statistik ringkas dilewati:',e.message||e)}}
+function calc(){let j=moneyValue($('harga_jual').value),p=moneyValue($('potongan').value),b=moneyValue($('harga_beli').value);$('diterima').value=formatRupiahInput(Math.max(0,j-p));$('keuntungan').value=formatRupiahInput(Math.max(0,j-p)-b)}
+let SETTINGS={jenis:[],tempat:[],metode_beli:[],metode_bayar:[]};
+function kodePrefixFor(jenis){const x=SETTINGS.jenis.find(v=>v.nama===jenis);return x?.prefix||'ACC-'}
+function updateKodePrefix(){const p=kodePrefixFor($('jenis').value);$('kodePrefix').textContent=p;updateKode()}
+function updateKode(){const p=kodePrefixFor($('jenis').value);const n=String($('kode_nomor').value||'').replace(/\D/g,'');$('kode_nomor').value=n;$('kode').value=p+n}
+function cleanBackupText(){const lines=$('kode_cadangan').value.split(/\r?\n/).map(v=>v.replace(/\s+/g,''));$('kode_cadangan').value=lines.join('\n');return lines.map(v=>v.trim()).filter(Boolean)}
+function cleanBackupTextarea(){cleanBackupText()}
+function populateSelect(id,items,selected=''){const el=$(id);if(!el)return;el.innerHTML=items.map(x=>`<option value="${esc(x.nama)}">${esc(x.nama)}</option>`).join('');if(selected && items.some(x=>x.nama===selected))el.value=selected}
+async function loadDbStatus(){try{const x=await api('/api/db/status');$('dbStatusBox').innerHTML=`<b style="color:#15803d">● TERHUBUNG</b><br>Database: <b>${esc(x.database||'-')}</b><br>Server: ${esc(x.server||'-')}<br>Mode: ${x.activeIsBootstrap?'DATABASE_URL Vercel':'Database dari konfigurasi dashboard'}`;}catch(e){$('dbStatusBox').innerHTML=`<b style="color:#dc2626">● GAGAL</b><br>${esc(e.message||'Koneksi database gagal')}`}}
+async function testDbConnection(){const url=$('dbUrl').value.trim();if(!url){await appAlert('Isi DATABASE_URL terlebih dahulu');return}try{const x=await api('/api/db/test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({database_url:url})});await appAlert('Koneksi berhasil! Database: '+x.database)}catch(e){await appAlert('Test koneksi gagal: '+(e.message||'Error'))}}
+async function saveDbConnection(){const url=$('dbUrl').value.trim();if(!url){await appAlert('Isi DATABASE_URL terlebih dahulu');return}if(!await appConfirm('Aktifkan koneksi database ini? Data aplikasi berikutnya akan menggunakan database tersebut.','Aktifkan koneksi database'))return;try{const x=await api('/api/db/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({database_url:url})});await appAlert(x.message||'Database berhasil diaktifkan');$('dbUrl').value='';await loadDbStatus();await load();await stats()}catch(e){await appAlert('Gagal menyimpan database: '+(e.message||'Error'))}}
+async function useBootstrapDb(){if(!await appConfirm('Kembali menggunakan DATABASE_URL dari Vercel?','Gunakan koneksi Vercel'))return;try{const x=await api('/api/db/use-bootstrap',{method:'POST'});await appAlert(x.message||'Berhasil');await loadDbStatus();await load();await stats()}catch(e){await appAlert(e.message||'Gagal mengganti database')}}
+async function loadSettings(){
+  SETTINGS=await api('/api/settings');
+  const currentJenis=$('jenis')?.value||'';
+  const currentFilterJenis=$('fj')?.value||'';
+  populateSelect('jenis',SETTINGS.jenis,currentJenis);
+  populateSelect('metode_beli',SETTINGS.metode_beli,$('metode_beli')?.value);
+  populateSelect('tempat',SETTINGS.tempat,$('tempat')?.value);
+  populateSelect('metode_bayar',SETTINGS.metode_bayar,$('metode_bayar')?.value);
+  if($('fj')){
+    $('fj').innerHTML='<option value="">Semua Jenis</option>'+SETTINGS.jenis.map(j=>`<option value="${esc(j.nama)}">${esc(j.nama)}</option>`).join('');
+    if(currentFilterJenis && SETTINGS.jenis.some(j=>j.nama===currentFilterJenis)) $('fj').value=currentFilterJenis;
+  }
+  updateKodePrefix();renderSettings();applySaleRules();await loadToko();
+}
+let TOKO=[];
+async function loadToko(){
+  const box=$('tokoSettings');
+  const err=$('tokoError');
+  if(box) box.innerHTML='<div style="padding:20px;color:#64748b">Memuat daftar toko...</div>';
+  if(err){err.style.display='none';err.textContent='';}
+  try{
+    TOKO=await api('/api/toko');
+    populateInventoryFilters();
+    const current=$('ftoko')?.value||'', reportCurrent=$('reportToko')?.value||'', saleCurrent=$('tokoPenjualan')?.value||'', expenseCurrent=$('expenseToko')?.value||'', expenseFilterCurrent=$('expenseFilterToko')?.value||'';
+    if($('ftoko')){$('ftoko').innerHTML='<option value="">Semua Toko</option>'+TOKO.map(x=>`<option value="${esc(x.nama)}">${esc(x.nama)}</option>`).join('');$('ftoko').value=current;}
+    if($('reportToko')){$('reportToko').innerHTML='<option value="">Semua Toko</option>'+TOKO.map(x=>`<option value="${esc(x.nama)}">${esc(x.nama)}</option>`).join('');$('reportToko').value=reportCurrent;}
+    if($('tokoPenjualan')){$('tokoPenjualan').innerHTML='<option value="">Pilih toko</option>'+TOKO.map(x=>`<option value="${esc(x.nama)}">${esc(x.nama)}</option>`).join('');if(saleCurrent&&TOKO.some(x=>x.nama===saleCurrent))$('tokoPenjualan').value=saleCurrent;}if($('expenseToko')){$('expenseToko').innerHTML='<option value="">Pilih toko</option>'+TOKO.map(x=>`<option value="${esc(x.nama)}">${esc(x.nama)}</option>`).join('');if(expenseCurrent&&TOKO.some(x=>x.nama===expenseCurrent))$('expenseToko').value=expenseCurrent;}if($('expenseFilterToko')){$('expenseFilterToko').innerHTML='<option value="">Semua Toko</option>'+TOKO.map(x=>`<option value="${esc(x.nama)}">${esc(x.nama)}</option>`).join('');$('expenseFilterToko').value=expenseFilterCurrent;}
+    if(box){
+      box.innerHTML=TOKO.length?`<table style="width:100%;border-collapse:collapse"><thead><tr><th style="padding:12px;text-align:left;background:#f8fafc;border-bottom:1px solid #e5e7eb">No</th><th style="padding:12px;text-align:left;background:#f8fafc;border-bottom:1px solid #e5e7eb">Nama Toko</th><th style="padding:12px;text-align:left;background:#f8fafc;border-bottom:1px solid #e5e7eb">Aksi</th></tr></thead><tbody>${TOKO.map((x,i)=>`<tr><td style="padding:12px;border-bottom:1px solid #edf1f5">${i+1}</td><td style="padding:12px;border-bottom:1px solid #edf1f5"><input id="tkn${x.id}" value="${esc(x.nama)}" style="width:min(420px,100%);height:38px;padding:0 10px;border:1px solid #cbd5e1;border-radius:7px"></td><td style="padding:12px;border-bottom:1px solid #edf1f5;white-space:nowrap"><button class="btn green mini" type="button" onclick="saveToko(${x.id})">💾 Simpan</button> <button class="btn red mini" type="button" onclick="deleteToko(${x.id})">🗑️ Hapus</button></td></tr>`).join('')}</tbody></table>`:'<div style="padding:25px;text-align:center;color:#64748b">Belum ada toko. Silakan masukkan nama toko di atas.</div>';
+    }
+  }catch(e){
+    console.error(e);
+    if(box) box.innerHTML='<div style="padding:20px;color:#b91c1c;font-weight:700">Gagal memuat daftar toko.</div>';
+    if(err){err.textContent='Error: '+(e.message||'Gagal terhubung ke server');err.style.display='block';}
+  }
+}
+async function addToko(){const nama=$('newTokoNama').value.trim();if(!nama){await appAlert('Nama toko wajib diisi');return}try{await api('/api/toko',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nama})});$('newTokoNama').value='';await loadToko();await appAlert('Toko berhasil ditambahkan')}catch(e){console.error(e);if($('tokoError')){$('tokoError').textContent=e.message||'Gagal menambah toko';$('tokoError').style.display='block';}else await appAlert(e.message||'Gagal menambah toko')}}
+async function saveToko(id){const nama=$('tkn'+id).value.trim();if(!nama){await appAlert('Nama toko wajib diisi');return}try{await api('/api/toko/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({nama})});await loadToko();await appAlert('Toko berhasil disimpan')}catch(e){await appAlert(e.message||'Gagal menyimpan toko')}}
+async function deleteToko(id){if(!await appConfirm('Hapus toko ini? Data penjualan yang sudah memakai nama toko tidak akan terhapus, tetapi pilihan toko tersebut tidak tersedia lagi.','Hapus toko'))return;try{await api('/api/toko/'+id,{method:'DELETE'});await loadToko();await appAlert('Toko berhasil dihapus')}catch(e){await appAlert(e.message||'Gagal menghapus toko')}}
+
+function renderSettings(){
+$('jenisSettings').innerHTML=`<table class="settings-table"><tr><th>Nama</th><th>Prefix</th><th>Aksi</th></tr>${SETTINGS.jenis.map(x=>`<tr><td><input id="jn${x.id}" value="${esc(x.nama)}"></td><td><input id="jp${x.id}" value="${esc(x.prefix)}"></td><td><button class="btn green mini" onclick="saveSetting('jenis',${x.id})">Simpan</button> <button class="btn red mini" onclick="deleteSetting('jenis',${x.id})">Hapus</button></td></tr>`).join('')}</table>`;
+$('tempatSettings').innerHTML=`<table class="settings-table"><tr><th>Nama</th><th>Potongan %</th><th>Aksi</th></tr>${SETTINGS.tempat.map(x=>`<tr><td><input id="tn${x.id}" value="${esc(x.nama)}"></td><td><input id="tp${x.id}" type="number" min="0" max="100" step="0.01" value="${Number(x.potongan)||0}"></td><td><button class="btn green mini" onclick="saveSetting('tempat',${x.id})">Simpan</button> <button class="btn red mini" onclick="deleteSetting('tempat',${x.id})">Hapus</button></td></tr>`).join('')}</table>`;
+$('beliSettings').innerHTML=`<table class="settings-table"><tr><th>Nama</th><th>Aksi</th></tr>${SETTINGS.metode_beli.map(x=>`<tr><td><input id="bn${x.id}" value="${esc(x.nama)}"></td><td><button class="btn green mini" onclick="saveSetting('metode_beli',${x.id})">Simpan</button> <button class="btn red mini" onclick="deleteSetting('metode_beli',${x.id})">Hapus</button></td></tr>`).join('')}</table>`;
+$('bayarSettings').innerHTML=`<table class="settings-table"><tr><th>Nama</th><th>Garansi (hari)</th><th>Aksi</th></tr>${SETTINGS.metode_bayar.map(x=>`<tr><td><input id="yn${x.id}" value="${esc(x.nama)}"></td><td><input id="yg${x.id}" type="number" min="0" value="${Number(x.garansi)||0}"></td><td><button class="btn green mini" onclick="saveSetting('metode_bayar',${x.id})">Simpan</button> <button class="btn red mini" onclick="deleteSetting('metode_bayar',${x.id})">Hapus</button></td></tr>`).join('')}</table>`;
+}
+function settingPayload(type,id){if(type==='jenis')return {nama:$('jn'+id).value,prefix:$('jp'+id).value};if(type==='tempat')return {nama:$('tn'+id).value,potongan:$('tp'+id).value};if(type==='metode_beli')return {nama:$('bn'+id).value};return {nama:$('yn'+id).value,garansi:$('yg'+id).value}}
+async function saveSetting(type,id){try{await api(`/api/settings/${type}/${id}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(settingPayload(type,id))});await loadSettings();await appAlert('Pengaturan berhasil disimpan')}catch(e){await appAlert(e.message||'Gagal menyimpan pengaturan')}}
+async function deleteSetting(type,id){if(!await appConfirm('Hapus pengaturan ini?','Hapus pengaturan'))return;try{await api(`/api/settings/${type}/${id}`,{method:'DELETE'});await loadSettings();await appAlert('Pengaturan berhasil dihapus')}catch(e){await appAlert(e.message||'Gagal menghapus pengaturan')}}
+async function addSetting(type){let body={};if(type==='jenis')body={nama:$('newJenisNama').value,prefix:$('newJenisPrefix').value};if(type==='tempat')body={nama:$('newTempatNama').value,potongan:$('newTempatPot').value};if(type==='metode_beli')body={nama:$('newBeliNama').value};if(type==='metode_bayar')body={nama:$('newBayarNama').value,garansi:$('newBayarGaransi').value};try{await api('/api/settings/'+type,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});await loadSettings();await appAlert('Data berhasil ditambahkan')}catch(e){await appAlert(e.message||'Gagal menambah data')}}
+function applySaleRules(){if(!$('tempat')||!SETTINGS.tempat.length)return;const t=SETTINGS.tempat.find(x=>x.nama===$('tempat').value),b=SETTINGS.metode_bayar.find(x=>x.nama===$('metode_bayar').value),harga=moneyValue($('harga_jual').value),pct=Number(t?.potongan)||0;$('potongan').value=formatRupiahInput(Math.round(harga*pct/100));$('garansi').value=Number(b?.garansi)||0;calc()}
+async function saveForm(e){e.preventDefault();
+  const kodeCadangan=cleanBackupText($('kode_cadangan').value);
+  updateKode();
+  const kode=$('kode').value;
+  if(kodeCadangan.length>10){await appAlert('Maksimal 10 kode cadangan.');$('kode_cadangan').focus();return;}
+  if(kodeCadangan.some(v=>!/^[0-9]{8}$/.test(v))){await appAlert('Setiap kode cadangan harus tepat 8 digit angka, satu kode per baris.');$('kode_cadangan').focus();return;}
+  const o={kode,tanggal_beli:$('tanggal_beli').value,jenis:$('jenis').value,harga_beli:moneyValue($('harga_beli').value),info:$('info').value,kode_cadangan:kodeCadangan,metode_beli:$('metode_beli').value};
+  let id=$('id').value;
+  try{await api(id?'/api/sales/'+id+'/account':'/api/sales',{method:id?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});await appAlert('Data akun berhasil disimpan')}catch(err){await appAlert(err.message||'Gagal menyimpan data');return;}
+  resetForm();closeInputModal();await load();await stats();tab('data')
+}
+function editAccount(x){$('id').value=x.id;['tanggal_beli','jenis','harga_beli','info','metode_beli'].forEach(k=>{if($(k))$(k).value=x[k]??''});updateKodePrefix();$('harga_beli').value=formatRupiahInput(x.harga_beli);const prefix=kodePrefixFor(x.jenis);let nomor=String(x.kode||'');if(nomor.toUpperCase().startsWith(prefix))nomor=nomor.slice(prefix.length);else nomor=nomor.replace(/[^0-9]/g,'');$('kode_nomor').value=nomor.replace(/\D/g,'');updateKode();$('kode_cadangan').value=Array.isArray(x.kode_cadangan)?x.kode_cadangan.join('\n'):(x.kode_cadangan||'');cleanBackupTextarea();$('ft').textContent='EDIT DATA AKUN: '+x.kode;openInputModal(true);}
+function openSale(x){$('sale_id').value=x.id;if($('tokoPenjualan'))$('tokoPenjualan').value=x.toko||'';$('saleAccountInfo').innerHTML=`<b>${esc(x.kode)}</b> · ${esc(x.jenis)} · Harga beli ${rp(x.harga_beli)}`;['toko','tempat','tanggal_jual','tanggal_konfirmasi','metode_bayar','pembeli','pesanan'].forEach(k=>{if($(k))$(k).value=x[k]??''});$('harga_jual').value=formatRupiahInput(x.harga_jual);applySaleRules();$('saleModal').classList.remove('hidden');document.body.style.overflow='hidden'}
+async function saveSale(e){e.preventDefault();applySaleRules();if(!$('tokoPenjualan').value){await appAlert('Pilih toko penjualan terlebih dahulu');return;}const o={toko:$('tokoPenjualan').value,tempat:$('tempat').value,tanggal_jual:$('tanggal_jual').value,tanggal_konfirmasi:$('tanggal_konfirmasi').value,metode_bayar:$('metode_bayar').value,pembeli:$('pembeli').value,pesanan:$('pesanan').value,harga_jual:moneyValue($('harga_jual').value)};try{await api('/api/sales/'+$('sale_id').value+'/penjualan',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});await appAlert('Data penjualan berhasil disimpan');closeSaleModal();await load();await stats()}catch(err){await appAlert(err.message||'Gagal menyimpan penjualan')}}
+async function resetSaleData(id,kode){if(!await appConfirm(`Semua data penjualan pada akun ${kode} akan dikosongkan dan status kembali Available. Data akun seperti kode, jenis, harga beli, informasi akun, dan kode cadangan tetap dipertahankan.
+
+Lanjutkan reset?`,'Reset data penjualan'))return;try{await api('/api/sales/'+id+'/reset-penjualan',{method:'PUT'});await load();await stats();await appAlert('Data penjualan berhasil direset. Data akun tetap tersimpan.')}catch(e){await appAlert(e.message||'Gagal mereset data penjualan')}}
+async function toggleHackback(id,enabled){
+  if(enabled && !await appConfirm('Tandai akun ini sebagai HACKBACK (HB)? Modal pembelian akan dihitung sebagai kerugian.','Konfirmasi HACKBACK')){load();return;}
+  if(!enabled && !await appConfirm('Batalkan status HACKBACK dan kembalikan status berdasarkan penjualan?','Batalkan HACKBACK')){load();return;}
+  try{await api('/api/sales/'+id+'/hackback',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({enabled})});await load();await stats();if(!$('report').classList.contains('hidden'))await loadReport();}catch(e){await appAlert(e.message||'Gagal mengubah status Hackback');load();}
+}
+async function del(id){if(await appConfirm('Hapus data ini?','Hapus data')){try{await api('/api/sales/'+id,{method:'DELETE'});load();stats()}catch(e){await appAlert(e.message||'Gagal menghapus data','Terjadi kesalahan')}}}
+function openInputModal(editMode=false){if(!editMode)resetForm();$('input').classList.remove('hidden');document.body.style.overflow='hidden';}
+function closeInputModal(){$('input').classList.add('hidden');document.body.style.overflow='';}
+function resetForm(){$('dataForm').reset();$('id').value='';$('kode_nomor').value='';$('kode_cadangan').value='';$('harga_beli').value='';updateKodePrefix();updateKode();$('ft').textContent='INPUT DATA AKUN'}
+function closeSaleModal(){$('saleModal').classList.add('hidden');document.body.style.overflow=''}
+function setDefaultReportDates(){
+  const now=new Date();
+  const today=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  const first=new Date(now.getFullYear(),now.getMonth(),1);
+  const firstStr=new Date(first.getTime()-first.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  if(!$('reportFrom').value) $('reportFrom').value=firstStr;
+  if(!$('reportTo').value) $('reportTo').value=today;
+}
+let expenseEditId='';
+async function loadExpenses(){try{const p=new URLSearchParams({q:$('expenseSearch')?.value||'',from:$('expenseFrom')?.value||'',to:$('expenseTo')?.value||'',toko:$('expenseFilterToko')?.value||''});const rows=await api('/api/expenses?'+p);const total=rows.reduce((a,x)=>a+(Number(x.jumlah)||0),0);$('expenseTotal').textContent=rp(total);$('expenseRows').innerHTML=rows.length?rows.map((x,i)=>`<tr><td>${i+1}</td><td class="store-cell"><b>${esc(x.toko||'-')}</b></td><td>${esc(x.tanggal)}</td><td><b>${esc(x.jenis)}</b></td><td class="keterangan-cell">${esc(x.keterangan||'-')}</td><td class="money"><b>${rp(x.jumlah)}</b></td><td><button class="btn green mini" onclick='editExpense(${JSON.stringify(x)})'>Edit</button> <button class="btn red mini" onclick='deleteExpense(${x.id})'>Hapus</button></td></tr>`).join(''):'<tr><td colspan="7" style="text-align:center;padding:25px">Belum ada biaya lain-lain</td></tr>'}catch(e){console.error(e)}}
+function editExpense(x){expenseEditId=x.id;if($('expenseToko'))$('expenseToko').value=x.toko||'';$('expenseTanggal').value=x.tanggal||'';$('expenseJenis').value=x.jenis||'';$('expenseKeterangan').value=x.keterangan||'';$('expenseJumlah').value=formatRupiahInput(x.jumlah);$('expenses').scrollIntoView({behavior:'smooth',block:'start'})}
+function resetExpenseForm(){expenseEditId='';if($('expenseToko'))$('expenseToko').value='';$('expenseTanggal').value='';$('expenseJenis').value='';$('expenseKeterangan').value='';$('expenseJumlah').value=''}
+async function saveExpense(){const o={toko:$('expenseToko')?.value||'',tanggal:$('expenseTanggal').value,jenis:$('expenseJenis').value,keterangan:$('expenseKeterangan').value,jumlah:moneyValue($('expenseJumlah').value)};try{await api(expenseEditId?'/api/expenses/'+expenseEditId:'/api/expenses',{method:expenseEditId?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});await appAlert('Biaya berhasil disimpan');resetExpenseForm();await loadExpenses();if(!$('report').classList.contains('hidden'))await loadReport()}catch(e){await appAlert(e.message||'Gagal menyimpan biaya')}}
+async function deleteExpense(id){if(!await appConfirm('Hapus biaya ini?'))return;try{await api('/api/expenses/'+id,{method:'DELETE'});await loadExpenses();if(!$('report').classList.contains('hidden'))await loadReport()}catch(e){await appAlert(e.message||'Gagal menghapus biaya')}}
+function buktiLabel(v){return v==='upload'?'🟢 Upload':v==='screenshot'?'🟡 Screenshot':'🔴 Belum'}
+async function exportExcel(){
+  try{
+    const p=new URLSearchParams({
+      q:$('q')?.value||'',status:$('fs')?.value||'',jenis:$('fj')?.value||'',
+      tempat:$('ftempat')?.value||'',toko:$('ftoko')?.value||'',bukti:$('fb')?.value||'',
+      from:$('dateFrom')?.value||'',to:$('dateTo')?.value||''
+    });
+    const rows=await api('/api/sales?'+p);
+    if(!rows.length){await appAlert('Tidak ada data yang sesuai dengan filter untuk diekspor.','Export Excel');return;}
+    const escX=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const backup=v=>Array.isArray(v)?v.filter(Boolean).join(' | '):(v||'');
+    const headers=['No','Status','Bukti','Kode Akun','Tanggal Beli','Jenis Akun','Harga Beli','Informasi Akun','Kode Cadangan','Metode Pembelian','Toko','Tempat Penjualan','Tanggal Terjual','Tanggal Konfirmasi','Metode Pembayaran','Garansi (Hari)','Nama Pembeli','Nomor Pesanan','Harga Jual','Potongan','Diterima Bersih','Keuntungan'];
+    const body=rows.map((x,i)=>[
+      i+1,x.hackback?'HB':(x.tanggal_jual?'Sold':'Available'),buktiLabel(x.bukti_status),x.kode,x.tanggal_beli,x.jenis,
+      Number(x.harga_beli)||0,x.info||'',backup(x.kode_cadangan),x.metode_beli||'',x.toko||'',x.tempat||'',x.tanggal_jual||'',
+      x.tanggal_konfirmasi||'',x.metode_bayar||'',Number(x.garansi)||0,x.pembeli||'',x.pesanan||'',Number(x.harga_jual)||0,
+      Number(x.potongan)||0,Number(x.diterima)||0,Number(x.keuntungan)||0
+    ]);
+    const th=headers.map(h=>`<th>${escX(h)}</th>`).join('');
+    const tr=body.map(r=>`<tr>${r.map((v,i)=>`<td class="${[6,18,19,20,21].includes(i)?'money':''}">${escX(v)}</td>`).join('')}</tr>`).join('');
+    const html='<!DOCTYPE html><html><head><meta charset="UTF-8"><style>body{font-family:Arial,sans-serif}table{border-collapse:collapse}th,td{border:1px solid #9aa7b5;padding:6px 8px;vertical-align:top}th{background:#0c2340;color:#fff;font-weight:700}.money{text-align:right;mso-number-format:"#,##0"}</style></head><body><table><thead><tr>'+th+'</tr></thead><tbody>'+tr+'</tbody></table></body></html>';
+    const blob=new Blob([html],{type:'application/vnd.ms-excel;charset=utf-8'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    const d=new Date();
+    const pad=n=>String(n).padStart(2,'0');
+    a.href=url;a.download=`MFI-Account-Manager-${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.xls`;
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    await appAlert(`${rows.length} data berhasil diekspor ke Excel.`,'Export Berhasil');
+  }catch(e){await appAlert(e.message||'Gagal mengekspor data ke Excel.','Export Gagal')}
+}
+async function loadInventorySummary(){
+  try{
+    const jenis=$('inventoryJenis')?.value||'',toko=$('inventoryToko')?.value||'',from=$('inventoryFrom')?.value||'',to=$('inventoryTo')?.value||'';
+    if(from&&to&&from>to){await appAlert('Tanggal dari tidak boleh lebih besar dari tanggal sampai.','Filter Total Akun');return;}
+    const p=new URLSearchParams({jenis,toko,from,to});
+    const x=await api('/api/account-summary?'+p);
+    $('rAvailable').textContent=Number(x.available||0).toLocaleString('id-ID');
+    $('rTotalHB').textContent=Number(x.hackback||0).toLocaleString('id-ID');
+    $('rTotalSold').textContent=Number(x.sold||0).toLocaleString('id-ID');
+  }catch(e){await appAlert(e.message||'Gagal memuat total akun','Total Akun');}
+}
+function populateInventoryFilters(){
+  const jenis=$('inventoryJenis')?.value||'',toko=$('inventoryToko')?.value||'';
+  if($('inventoryJenis')){$('inventoryJenis').innerHTML='<option value="">Semua Jenis Akun</option>'+SETTINGS.jenis.map(j=>`<option value="${esc(j.nama)}">${esc(j.nama)}</option>`).join('');if(jenis&&SETTINGS.jenis.some(j=>j.nama===jenis))$('inventoryJenis').value=jenis;}
+  if($('inventoryToko')){$('inventoryToko').innerHTML='<option value="">Semua Toko</option>'+TOKO.map(x=>`<option value="${esc(x.nama)}">${esc(x.nama)}</option>`).join('');if(toko&&TOKO.some(x=>x.nama===toko))$('inventoryToko').value=toko;}
+}
+async function loadReport(){
+  setDefaultReportDates();
+  const from=$('reportFrom').value,to=$('reportTo').value,jenis=$('reportJenis').value,toko=$('reportToko').value;
+  $('reportJenis').innerHTML='<option value="">Semua Jenis Akun</option>'+SETTINGS.jenis.map(j=>`<option value="${esc(j.nama)}">${esc(j.nama)}</option>`).join('');$('reportJenis').value=jenis;const p=new URLSearchParams({from,to,jenis,toko});
+  const x=await api('/api/stats?'+p);
+  $('rModal').textContent=rp(x.beli);
+  $('rPotongan').textContent=rp(x.potongan);
+  $('rOmzet').textContent=rp(x.omzet);
+  $('rKotor').textContent=rp(x.untungKotor);
+  $('rBersihSold').textContent=rp(x.untungBersihSold||0);$('rBersihAkhir').textContent=rp(x.untungBersihAkhir??x.untungBersih??0);$('rBiaya').textContent=rp(x.biayaLain||0);
+  $('rHackback').textContent=rp(x.hackbackLoss||0);
+  $('reportHB').textContent=(x.hackback||0)+' HB';
+  $('reportStoreLabel').textContent='Toko: '+(toko||'Semua Toko');$('reportPeriod').textContent='Periode: '+(from||'awal')+' s/d '+(to||'akhir');
+  $('reportCount').textContent=x.sold+' transaksi terjual';
+  $('reportDetails').innerHTML=x.detail.length?x.detail.map((d,i)=>`<tr><td>${i+1}</td><td><b>${esc(d.kode)}</b></td><td>${esc(d.tanggal_beli||'-')}</td><td>${esc(d.jenis||'-')}</td><td>${buktiLabel(d.bukti_status)}</td><td class="money">${rp(d.harga_beli)}</td><td class="info-cell">${esc(d.info||'-')}</td><td class="codes">${d.kode_cadangan.map((c,n)=>(n+1)+'. '+esc(c)).join('\n')||'-'}</td><td>${esc(d.metode_beli||'-')}</td><td>${esc(d.toko||'-')}</td><td>${esc(d.tempat||'-')}</td><td>${esc(d.tanggal_jual||'-')}</td><td>${esc(d.tanggal_konfirmasi||'-')}</td><td>${esc(d.metode_bayar||'-')}</td><td>${d.garansi||0} hari</td><td>${esc(d.pembeli||'-')}</td><td>${esc(d.pesanan||'-')}</td><td class="money">${rp(d.harga_jual)}</td><td class="money">${rp(d.potongan)}</td><td class="money"><b>${rp(d.diterima)}</b></td><td class="money"><b>${rp(d.keuntungan)}</b></td></tr>`).join(''):'<tr><td colspan="20" style="text-align:center;padding:25px">Belum ada data akun/penjualan pada periode ini</td></tr>';
+  $('months').innerHTML=x.monthly.length?x.monthly.map(m=>`<tr><td>${m.bulan}</td><td>${m.jumlah}</td><td>${rp(m.modal||0)}</td><td>${rp(m.potongan)}</td><td>${rp(m.omzet)}</td><td>${rp(m.kotor)}</td><td>${rp(m.biaya||0)}</td><td>${rp(m.bersih)}</td></tr>`).join(''):'<tr><td colspan="8" style="text-align:center">Belum ada data pada periode ini</td></tr>';
+}
+function resetReport(){
+  $('reportFrom').value='';$('reportTo').value='';loadReport();
+}
+function clearDateFilter(){$('dateFrom').value='';$('dateTo').value='';load();stats()}loadSettings().then(()=>{updateKodePrefix();populateInventoryFilters();$('potongan').value='Rp 0';check();loadInventorySummary()}).catch(e=>{console.error(e);check()});
+</script></body></html>
