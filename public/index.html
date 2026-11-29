@@ -1008,9 +1008,13 @@ body.dark-mode .table tr:hover td.account-info-cell,body.dark-mode .table tr:hov
     <h3>📋 DETAIL DATA AKUN & PENJUALAN</h3>
     <small>Data akun yang terjual pada periode yang dipilih</small>
   </div>
-  <div class="report-detail-wrap">
+  <div class="monthly-head" style="margin-top:6px">
+    <h3>📋 DETAIL DATA AKUN & PENJUALAN</h3>
+    <small>Data akun yang terjual pada periode yang dipilih</small>
+  </div>
+  <div class="report-detail-wrap" style="max-height: 450px; overflow: auto;">
     <table class="table report-detail">
-      <thead><tr>
+      <thead style="position: sticky; top: 0; z-index: 10;"><tr>
         <th>No</th><th>Kode Akun</th><th>Tanggal Beli</th><th>Jenis Akun</th><th>Bukti</th><th>Harga Beli</th>
         <th>Informasi Akun</th><th>Kode Cadangan</th><th>Metode Beli</th><th>Toko</th><th>Tempat Jual</th>
         <th>Tanggal Jual</th><th>Tanggal Konfirmasi</th><th>Pembayaran</th><th>Garansi</th>
@@ -1019,7 +1023,6 @@ body.dark-mode .table tr:hover td.account-info-cell,body.dark-mode .table tr:hov
       <tbody id="reportDetails"></tbody>
     </table>
   </div>
-
   <div class="monthly-head">
     <h3>📅 LAPORAN BULANAN</h3>
     <small>Ringkasan berdasarkan bulan penjualan</small>
