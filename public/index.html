@@ -1136,9 +1136,14 @@ body.dark-mode .table tr:hover td.account-info-cell,body.dark-mode .table tr:hov
     <div id="hbAccountTotal" style="font-size:29px;font-weight:900;color:#fb7185;margin-top:12px">— akun</div>
     <div style="color:#c5a1aa;font-size:11px;margin-top:5px">Akun yang ditandai Hackback</div>
   </div>
+  <div style="background:#142d40;border:1px solid #287eaa;border-radius:12px;padding:20px;min-height:112px">
+    <div style="color:#bae6fd;font-size:11px;font-weight:800;letter-spacing:.5px">TOTAL SOLD AKUN</div>
+    <div id="soldAccountTotal" style="font-size:29px;font-weight:900;color:#38bdf8;margin-top:12px">— akun</div>
+    <div style="color:#a6c8dc;font-size:11px;margin-top:5px">Akun terjual, tidak termasuk HB</div>
+  </div>
 </div>
 <div style="padding:0 18px 18px;color:#8fa5c4;font-size:11px;line-height:1.6;background:#071729">
-  Catatan: Total seluruh akun dihitung satu kali per data. Upload, Screenshot, dan HB adalah ringkasan kategori terpisah; akun HB juga dapat memiliki status bukti Upload atau Screenshot.
+  Catatan: Total seluruh akun mencakup semua data. Upload menghitung status Upload yang bukan Sold dan bukan HB. Screenshot menghitung semua akun dengan bukti Screenshot. Belum menghitung status Belum selain HB. Sold dihitung dari tanggal jual dan tidak termasuk HB. Kategori Screenshot dapat tetap memiliki status Sold atau HB.
 </div>
 </section>
 
@@ -1423,28 +1428,49 @@ async function ubahBukti(id,el){const old=el.value;try{await api('/api/sales/'+i
 async function load(){let p=new URLSearchParams({q:$('q').value,status:$('fs').value,jenis:$('fj').value,tempat:$('ftempat')?.value||'',toko:$('ftoko')?.value||'',bukti:$('fb')?.value||'',from:$('dateFrom').value,to:$('dateTo').value});let rows=await api('/api/sales?'+p);$('filterText').textContent=($('dateFrom').value||$('dateTo').value)?(($('dateFrom').value||'awal')+' s/d '+($('dateTo').value||'akhir')):'Semua tanggal';$('count').textContent=rows.length+' data';$('tbody').innerHTML=rows.length?rows.map((x,i)=>`<tr>
 <td>${i+1}</td><td><span class="status ${x.hackback?'hb':(x.tanggal_jual?'sold':'avail')}">${x.hackback?'HB':(x.tanggal_jual?'Sold':'Available')}</span></td><td>${buktiSelect(x)}</td><td><b>${esc(x.kode)}</b></td><td>${esc(x.tanggal_beli)}</td><td>${esc(x.jenis)}</td><td class="money">${x.hackback?'-':''}${rp(x.harga_beli)}</td><td class="account-info-cell">${esc(x.info||'-')}</td><td class="backup-codes-cell">${(Array.isArray(x.kode_cadangan)?x.kode_cadangan:[x.kode_cadangan||'']).filter(Boolean).map((c,n)=>`<div><span>${n+1}.</span> <b>${esc(c)}</b></div>`).join('')||'-'}</td><td>${esc(x.metode_beli)}</td><td>${esc(x.toko||'-')}</td><td>${esc(x.tempat)}</td><td>${esc(x.tanggal_jual||'-')}</td><td>${esc(x.tanggal_konfirmasi||'-')}</td><td>${esc(x.metode_bayar)}</td><td>${x.garansi} hari</td><td>${esc(x.pembeli||'-')}</td><td>${esc(x.pesanan||'-')}</td><td class="money">${rp(x.harga_jual)}</td><td class="money">${rp(x.potongan)}</td><td class="money"><b>${rp(x.diterima)}</b></td><td class="money"><b style="color:${x.keuntungan>=0?'#15803d':'#dc2626'}">${rp(x.keuntungan)}</b></td><td><div class="action-row"><button class="btn blue mini edit-action" onclick='editAccount(${JSON.stringify(x)})'>Edit</button><button class="btn green mini sale-action" onclick='openSale(${JSON.stringify(x)})'>Penjualan</button><button class="btn reset-sale-btn mini" onclick="resetSaleData(${x.id},'${esc(x.kode)}')" ${(!x.tanggal_jual&&!x.hackback&&!Number(x.harga_jual))?'disabled':''}>↺ Reset</button><label class="hackback-action" title="Tandai akun sebagai Hackback"><input type="checkbox" ${x.hackback?'checked':''} onchange="toggleHackback(${x.id},this.checked)">HB</label><button class="btn red mini delete-action" onclick="del(${x.id})">Hapus</button></div></td></tr>`).join(''):'<tr><td colspan="22" style="text-align:center;padding:30px">Belum ada data</td></tr>'}
 async function loadAccountTotals(){
-  const ids=['allAccountTotal','uploadAccountTotal','screenshotAccountTotal','belumAccountTotal','hbAccountTotal'];
+  const ids=['allAccountTotal','uploadAccountTotal','screenshotAccountTotal','belumAccountTotal','hbAccountTotal','soldAccountTotal'];
   ids.forEach(id=>{const el=$(id);if(el)el.textContent='Memuat...'});
   try{
-    // Ambil seluruh data akun tanpa filter pencarian, tanggal, toko, atau status tabel.
+    // Ambil semua data akun tanpa filter pencarian, tanggal, toko, atau status tabel.
     const rows=await api('/api/sales');
     const accounts=Array.isArray(rows)?rows:[];
+
+    // Penanda HB dan SOLD mengikuti status yang dipakai tabel utama.
+    const isHB=x=>x.hackback===true || x.hackback===1 || String(x.hackback).trim().toLowerCase()==='true';
+    const isSold=x=>Boolean(String(x.tanggal_jual||'').trim()) && !isHB(x);
+    const bukti=x=>String(x.bukti_status||'belum').trim().toLowerCase();
+
+    // Semua akun, tanpa pengecualian.
     const totalAll=accounts.length;
-    // Upload hanya menghitung akun yang masih tersedia: bukan Sold dan bukan HB.
-    const totalUpload=accounts.filter(x=>
-      String(x.bukti_status||'').trim().toLowerCase()==='upload' &&
-      !x.tanggal_jual &&
-      !(x.hackback===true || x.hackback===1 || String(x.hackback).trim().toLowerCase()==='true')
-    ).length;
-    const totalScreenshot=accounts.filter(x=>String(x.bukti_status||'').trim().toLowerCase()==='screenshot').length;
-    const totalBelum=accounts.filter(x=>String(x.bukti_status||'').trim().toLowerCase()==='belum').length;
-    const totalHB=accounts.filter(x=>x.hackback===true||x.hackback===1||String(x.hackback).trim().toLowerCase()==='true').length;
+
+    // Upload hanya status Upload dan mengecualikan akun Sold serta HB.
+    const totalUpload=accounts.filter(x=>bukti(x)==='upload' && !isSold(x) && !isHB(x)).length;
+
+    // Screenshot hanya berdasarkan status bukti Screenshot.
+    const totalScreenshot=accounts.filter(x=>bukti(x)==='screenshot').length;
+
+    // Belum berdasarkan status bukti Belum, tetapi mengecualikan HB.
+    const totalBelum=accounts.filter(x=>bukti(x)==='belum' && !isHB(x)).length;
+
+    // Semua akun yang ditandai Hackback.
+    const totalHB=accounts.filter(isHB).length;
+
+    // Akun terjual berdasarkan tanggal_jual; HB tidak dihitung sebagai Sold.
+    const totalSold=accounts.filter(isSold).length;
+
     const format=n=>Number(n||0).toLocaleString('id-ID')+' akun';
-    if($('allAccountTotal'))$('allAccountTotal').textContent=format(totalAll);
-    if($('uploadAccountTotal'))$('uploadAccountTotal').textContent=format(totalUpload);
-    if($('screenshotAccountTotal'))$('screenshotAccountTotal').textContent=format(totalScreenshot);
-    if($('belumAccountTotal'))$('belumAccountTotal').textContent=format(totalBelum);
-    if($('hbAccountTotal'))$('hbAccountTotal').textContent=format(totalHB);
+    const values={
+      allAccountTotal:totalAll,
+      uploadAccountTotal:totalUpload,
+      screenshotAccountTotal:totalScreenshot,
+      belumAccountTotal:totalBelum,
+      hbAccountTotal:totalHB,
+      soldAccountTotal:totalSold
+    };
+    Object.entries(values).forEach(([id,value])=>{
+      const el=$(id);
+      if(el)el.textContent=format(value);
+    });
   }catch(e){
     console.warn('Rekap total akun gagal dimuat:',e.message||e);
     ids.forEach(id=>{const el=$(id);if(el)el.textContent='Gagal dimuat'});
