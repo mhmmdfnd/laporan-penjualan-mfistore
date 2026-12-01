@@ -1119,7 +1119,7 @@ body.dark-mode .table tr:hover td.account-info-cell,body.dark-mode .table tr:hov
   <div style="background:#102d26;border:1px solid #168653;border-radius:12px;padding:20px;min-height:112px">
     <div style="color:#a7f3c1;font-size:11px;font-weight:800;letter-spacing:.5px">TOTAL UPLOAD</div>
     <div id="uploadAccountTotal" style="font-size:29px;font-weight:900;color:#4ade80;margin-top:12px">— akun</div>
-    <div style="color:#a3b9ad;font-size:11px;margin-top:5px">Bukti berstatus Upload</div>
+    <div style="color:#a3b9ad;font-size:11px;margin-top:5px">Bukti Upload, tidak termasuk Sold dan HB</div>
   </div>
   <div style="background:#332914;border:1px solid #a77b24;border-radius:12px;padding:20px;min-height:112px">
     <div style="color:#fde68a;font-size:11px;font-weight:800;letter-spacing:.5px">TOTAL SCREENSHOT</div>
@@ -1430,7 +1430,12 @@ async function loadAccountTotals(){
     const rows=await api('/api/sales');
     const accounts=Array.isArray(rows)?rows:[];
     const totalAll=accounts.length;
-    const totalUpload=accounts.filter(x=>String(x.bukti_status||'').trim().toLowerCase()==='upload').length;
+    // Upload hanya menghitung akun yang masih tersedia: bukan Sold dan bukan HB.
+    const totalUpload=accounts.filter(x=>
+      String(x.bukti_status||'').trim().toLowerCase()==='upload' &&
+      !x.tanggal_jual &&
+      !(x.hackback===true || x.hackback===1 || String(x.hackback).trim().toLowerCase()==='true')
+    ).length;
     const totalScreenshot=accounts.filter(x=>String(x.bukti_status||'').trim().toLowerCase()==='screenshot').length;
     const totalBelum=accounts.filter(x=>String(x.bukti_status||'').trim().toLowerCase()==='belum').length;
     const totalHB=accounts.filter(x=>x.hackback===true||x.hackback===1||String(x.hackback).trim().toLowerCase()==='true').length;
