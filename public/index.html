@@ -1755,6 +1755,35 @@ function populateInventoryFilters(){
   if($('inventoryJenis')){$('inventoryJenis').innerHTML='<option value="">Semua Jenis Akun</option>'+SETTINGS.jenis.map(j=>`<option value="${esc(j.nama)}">${esc(j.nama)}</option>`).join('');if(jenis&&SETTINGS.jenis.some(j=>j.nama===jenis))$('inventoryJenis').value=jenis;}
   if($('inventoryToko')){$('inventoryToko').innerHTML='<option value="">Semua Toko</option>'+TOKO.map(x=>`<option value="${esc(x.nama)}">${esc(x.nama)}</option>`).join('');if(toko&&TOKO.some(x=>x.nama===toko))$('inventoryToko').value=toko;}
 }
+   // Menghitung kerugian HB berdasarkan tanggal penginputan akun.
+async function calculateHackbackLossByInputDate(from, to, jenis, toko) {
+  const rows = await api('/api/sales');
+
+  const isHB = x =>
+    x.hackback === true ||
+    x.hackback === 1 ||
+    String(x.hackback).trim().toLowerCase() === 'true';
+
+  return (Array.isArray(rows) ? rows : [])
+    .filter(x => {
+      if (!isHB(x)) return false;
+
+      // Gunakan tanggal penginputan akun, bukan tanggal klik HB.
+      const tanggalInput = String(x.tanggal_beli || '').slice(0, 10);
+
+      if (!tanggalInput) return false;
+      if (from && tanggalInput < from) return false;
+      if (to && tanggalInput > to) return false;
+
+      if (jenis && x.jenis !== jenis) return false;
+      if (toko && x.toko !== toko) return false;
+
+      return true;
+    })
+    .reduce((total, x) => {
+      return total + Math.max(0, Number(x.harga_beli) || 0);
+    }, 0);
+}
 async function loadReport(){
   setDefaultReportDates();
   const from=$('reportFrom').value,to=$('reportTo').value,jenis=$('reportJenis').value,toko=$('reportToko').value;
@@ -1765,7 +1794,14 @@ async function loadReport(){
   $('rOmzet').textContent=rp(x.omzet);
   $('rKotor').textContent=rp(x.untungKotor);
   $('rBersihSold').textContent=rp(x.untungBersihSold||0);$('rBersihAkhir').textContent=rp(x.untungBersihAkhir??x.untungBersih??0);$('rBiaya').textContent=rp(x.biayaLain||0);
-  $('rHackback').textContent=rp(x.hackbackLoss||0);
+  const kerugianHB = await calculateHackbackLossByInputDate(
+  from,
+  to,
+  jenis,
+  toko
+);
+
+$('rHackback').textContent = rp(kerugianHB);
   $('reportHB').textContent=(x.hackback||0)+' HB';
   $('reportStoreLabel').textContent='Toko: '+(toko||'Semua Toko');$('reportPeriod').textContent='Periode: '+(from||'awal')+' s/d '+(to||'akhir');
   $('reportCount').textContent=x.sold+' transaksi terjual';
