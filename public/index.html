@@ -314,6 +314,12 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.18;ba
   background: transparent;
   mix-blend-mode: screen;
 }
+
+   /* Mencegah login/dashboard berkedip saat sesi diperiksa */
+body:not(.auth-ready) #login,
+body:not(.auth-ready) #app {
+  visibility: hidden !important;
+}
 </style>
 
 <style id="v10-no-scroll-navigation">
@@ -1458,7 +1464,32 @@ async function autoLogout(){if(!CURRENT_USER)return;stopIdleMonitor();try{await 
 function startIdleMonitor(){stopIdleMonitor();if(!CURRENT_USER)return;let stored=0;try{stored=Number(localStorage.getItem(IDLE_KEY)||0)}catch(e){}lastActivityAt=stored>0?stored:Date.now();try{localStorage.setItem(IDLE_KEY,String(lastActivityAt))}catch(e){}scheduleIdleLogout();idleCheckTimer=setInterval(()=>{if(!CURRENT_USER)return;const shared=Number(localStorage.getItem(IDLE_KEY)||lastActivityAt);lastActivityAt=Math.max(lastActivityAt,shared);if(Date.now()-lastActivityAt>=IDLE_LIMIT)autoLogout();},5000)}
 ['click','keydown','mousemove','mousedown','scroll','touchstart','input','change'].forEach(ev=>window.addEventListener(ev,markActivity,{passive:true}));
 window.addEventListener('storage',e=>{if(e.key===IDLE_KEY&&CURRENT_USER){lastActivityAt=Number(e.newValue)||Date.now();scheduleIdleLogout()}});
-async function check(){const x=await fetch('/api/me').then(r=>r.json());if(x.loggedIn){CURRENT_USER=x.user;showApp()}else showLogin()}
+async function check(){
+  try {
+    const response = await fetch('/api/me', {
+      credentials: 'same-origin',
+      cache: 'no-store'
+    });
+
+    if (!response.ok) {
+      showLogin();
+      return;
+    }
+
+    const x = await response.json();
+
+    if (x.loggedIn && x.user) {
+      CURRENT_USER = x.user;
+      showApp();
+    } else {
+      showLogin();
+    }
+  } catch (error) {
+    showLogin();
+  } finally {
+    document.body.classList.add('auth-ready');
+  }
+}
 function showLogin(message=''){$('login').classList.remove('hidden');$('app').classList.add('hidden');stopIdleMonitor();if($('lerr'))$('lerr').textContent=message||''}
 function showApp(){$('login').classList.add('hidden');$('app').classList.remove('hidden');applyRoleUI();startIdleMonitor();loadToko();load();stats()}
 async function login(e){e.preventDefault();$('lerr').textContent='';try{await api('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:$('lu').value,password:$('lp').value})});const me=await fetch('/api/me').then(r=>r.json());CURRENT_USER=me.user;markActivity();showApp()}catch(x){$('lerr').textContent=x.message||'Login gagal'}}
