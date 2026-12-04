@@ -109,6 +109,34 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;ba
 #app{position:relative;z-index:1;min-height:100vh}
 .top{height:74px!important;padding:0 24px!important;background:rgba(5,12,24,.88)!important;border-bottom:1px solid #1b3554!important;box-shadow:0 10px 35px rgba(0,0,0,.28)!important;backdrop-filter:blur(18px)!important}
 .brand{gap:12px!important}.brand-mark{width:40px;height:40px;display:grid;place-items:center;border-radius:11px;font-size:23px;font-weight:950;font-style:italic;color:#fff;background:linear-gradient(145deg,#168cff,#00bde9);box-shadow:0 0 0 1px #51c8ff,0 0 24px rgba(0,157,255,.35);clip-path:polygon(0 0,100% 0,76% 100%,24% 100%)}
+.mfi-logo-overlay {
+  width: 110px;
+  max-width: 110px;
+  flex: 0 0 110px;
+  pointer-events: none;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mfi-logo-overlay video {
+  width: 100%;
+  height: auto;
+  max-height: 55px;
+  display: block;
+  background: transparent;
+  object-fit: contain;
+  mix-blend-mode: screen;
+}
+
+@media (max-width: 720px) {
+  .mfi-logo-overlay {
+    width: 85px;
+    max-width: 85px;
+    flex: 0 0 85px;
+  }
+}
 .brand h1{font-size:16px!important;letter-spacing:1.4px!important}.brand small{font-size:9px!important;letter-spacing:2px;color:#6f8bab!important}
 .top-center{display:flex;align-items:center;gap:8px;margin-left:auto;margin-right:18px;font-size:9px;font-weight:900;letter-spacing:1.4px;color:#8fa8c6}.live-dot{width:7px;height:7px;border-radius:50%;background:#22c982;box-shadow:0 0 10px #22c982;animation:mfiPulse 1.8s infinite}@keyframes mfiPulse{50%{opacity:.45;transform:scale(.8)}}
 .actions{gap:8px!important}.actions .btn{min-height:38px!important;border-radius:9px!important;padding:9px 12px!important}
