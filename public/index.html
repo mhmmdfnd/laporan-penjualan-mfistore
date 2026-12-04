@@ -113,21 +113,20 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;ba
   width: 110px;
   max-width: 110px;
   flex: 0 0 110px;
-  pointer-events: none;
-  user-select: none;
   display: flex;
   align-items: center;
   justify-content: center;
+  pointer-events: none;
+  user-select: none;
 }
 
 .mfi-logo-overlay video {
   width: 100%;
-  height: auto;
-  max-height: 55px;
+  height: 55px;
+  object-fit: contain;
   display: block;
   background: transparent;
-  object-fit: contain;
-  mix-blend-mode: screen;
+  mix-blend-mode: normal;
 }
 
 @media (max-width: 720px) {
