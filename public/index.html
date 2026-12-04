@@ -1491,7 +1491,32 @@ async function check(){
   }
 }
 function showLogin(message=''){$('login').classList.remove('hidden');$('app').classList.add('hidden');stopIdleMonitor();if($('lerr'))$('lerr').textContent=message||''}
-function showApp(){$('login').classList.add('hidden');$('app').classList.remove('hidden');applyRoleUI();startIdleMonitor();loadToko();load();stats()}
+async function showApp(){
+  $('login').classList.add('hidden');
+  $('app').classList.remove('hidden');
+
+  applyRoleUI();
+  startIdleMonitor();
+
+  try {
+    // Pastikan pengaturan jenis akun dan toko selesai dimuat.
+    await loadSettings();
+
+    // Pastikan semua pilihan filter sudah tersedia.
+    populateInventoryFilters();
+
+    // Muat data dashboard setelah filter siap.
+    await load();
+
+    await stats();
+
+    // Perbarui ringkasan akun.
+    await loadInventorySummary();
+
+  } catch (error) {
+    console.error('Gagal menyiapkan dashboard:', error);
+  }
+}
 async function login(e){e.preventDefault();$('lerr').textContent='';try{await api('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:$('lu').value,password:$('lp').value})});const me=await fetch('/api/me').then(r=>r.json());CURRENT_USER=me.user;markActivity();showApp()}catch(x){$('lerr').textContent=x.message||'Login gagal'}}
 async function logout(){stopIdleMonitor();try{await api('/api/logout',{method:'POST'})}catch(e){}CURRENT_USER=null;showLogin()}
 function tab(t){
