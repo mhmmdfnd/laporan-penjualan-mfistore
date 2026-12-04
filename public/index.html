@@ -320,6 +320,112 @@ body:not(.auth-ready) #login,
 body:not(.auth-ready) #app {
   visibility: hidden !important;
 }
+
+   
+/* ================================
+   MFI STORE - LIGHT & DARK MODE
+================================ */
+
+:root {
+  color-scheme: dark;
+  --theme-bg: #071426;
+  --theme-card: #10243c;
+  --theme-text: #f1f5f9;
+  --theme-muted: #a8b7ca;
+  --theme-border: #29415d;
+  --theme-input: #0b1b2e;
+}
+
+body.light-mode {
+  color-scheme: light;
+  --theme-bg: #f1f5f9;
+  --theme-card: #ffffff;
+  --theme-text: #172334;
+  --theme-muted: #64748b;
+  --theme-border: #d5deea;
+  --theme-input: #ffffff;
+}
+
+/* Background utama */
+body.light-mode {
+  background: var(--theme-bg) !important;
+  color: var(--theme-text) !important;
+}
+
+/* Panel dan kartu */
+body.light-mode .panel,
+body.light-mode .card,
+body.light-mode .form,
+body.light-mode .toolbar,
+body.light-mode .settings-premium,
+body.light-mode .settings-card,
+body.light-mode .report-filter,
+body.light-mode .report-detail-wrap {
+  background: var(--theme-card) !important;
+  color: var(--theme-text) !important;
+  border-color: var(--theme-border) !important;
+}
+
+/* Teks */
+body.light-mode .panel,
+body.light-mode .panel label,
+body.light-mode .panel h2,
+body.light-mode .panel h3,
+body.light-mode .card,
+body.light-mode .card label,
+body.light-mode td,
+body.light-mode th {
+  color: var(--theme-text);
+}
+
+/* Input dan dropdown */
+body.light-mode input,
+body.light-mode select,
+body.light-mode textarea {
+  background: var(--theme-input) !important;
+  color: var(--theme-text) !important;
+  border-color: var(--theme-border) !important;
+}
+
+/* Tabel */
+body.light-mode table {
+  color: var(--theme-text) !important;
+}
+
+body.light-mode td,
+body.light-mode th {
+  border-color: var(--theme-border) !important;
+}
+
+/* Sidebar */
+body.light-mode .sidebar {
+  background: #ffffff !important;
+  color: #172334 !important;
+  border-color: var(--theme-border) !important;
+}
+
+body.light-mode .sidebar button,
+body.light-mode .sidebar a {
+  color: #172334 !important;
+}
+
+/* Header tetap gelap agar kontras */
+body.light-mode .top,
+body.light-mode .head {
+  color: #ffffff !important;
+}
+
+/* Tombol tema */
+.theme-toggle {
+  border: 1px solid #64748b;
+  background: #1e293b;
+  color: #ffffff;
+  padding: 9px 14px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
 </style>
 
 <style id="v10-no-scroll-navigation">
@@ -1127,7 +1233,7 @@ body.dark-mode .table tr:hover td.account-info-cell,body.dark-mode .table tr:hov
 <body>
 <div id="login" class="login"><div class="loginbox"><div style="font-size:35px">🎮</div><h1>Login Admin</h1><p>Website Laporan Penjualan Akun</p><form onsubmit="login(event)"><input id="lu" placeholder="Username" value="" required><input id="lp" type="password" placeholder="Password" value="" required><button class="btn blue" style="width:100%;margin-top:8px">Masuk</button></form><div id="lerr" style="color:#dc2626;font-size:12px"></div></div></div>
 <div id="app" class="hidden">
-<header class="top">
+<header class="top" >
   <div class="brand">
   <div class="mfi-logo-overlay">
     <video autoplay loop muted playsinline>
@@ -1141,7 +1247,12 @@ body.dark-mode .table tr:hover td.account-info-cell,body.dark-mode .table tr:hov
 </div>
 <div class="top-center"><span class="live-dot"></span><span>SISTEM AKTIF</span></div><div class="actions"><button class="btn blue" onclick="openInputModal()">＋ <span>Input Akun</span></button><button class="btn light" onclick="exportExcel()">📊 <span>Export Excel</span></button><button class="btn dark" onclick="window.print()">🖨 <span>Print</span></button><button class="btn red" onclick="logout()">↪ <span>Keluar</span></button></div></header>
 <main class="app-shell"><aside class="sidebar"><div class="side-brand"><div class="side-logo">A</div><div><span>CONTROL CENTER</span></div></div><div class="side-profile"><div class="avatar">A</div><div><b>Admin</b><span>Administrator</span></div><span class="online"></span></div><div class="tabs">
-<button id="td" class="tab active" onclick="tab('data')">📋 Data Penjualan</button>
+
+<button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">
+  ☀️ Light Mode
+</button>
+
+   <button id="td" class="tab active" onclick="tab('data')">📋 Data Penjualan</button>
 <button id="tta" class="tab" onclick="tab('totalAkun')">📦 Total Akun</button>
 <button id="tr" class="tab" onclick="tab('report')">📊 Laporan & Keuntungan</button><button id="ts" class="tab" onclick="tab('settings')">⚙️ Pengaturan</button><button id="ttoko" class="tab" onclick="tab('toko')">🏪 Toko</button><button id="te" class="tab" onclick="tab('expenses')">💸 Biaya Lain-lain</button><button id="tdb" class="tab" onclick="tab('database')">🗄️ Koneksi Database</button><button id="tu" class="tab admin-only" onclick="tab('users')">👥 Manajemen User</button>
 </div><div class="side-footer"><div class="side-status"><span></span><div><b>System Online</b><small>All services operational</small></div></div><div class="side-version">ACCOUNT MANAGER <b>2026</b></div></div></aside><div class="content-area">
@@ -1775,4 +1886,38 @@ function resetReport(){
   $('reportFrom').value='';$('reportTo').value='';loadReport();
 }
 function clearDateFilter(){$('dateFrom').value='';$('dateTo').value='';load();stats()}loadSettings().then(()=>{updateKodePrefix();populateInventoryFilters();$('potongan').value='Rp 0';check();loadInventorySummary()}).catch(e=>{console.error(e);check()});
+
+/* ================================
+   MFI STORE - THEME SWITCHER
+================================ */
+
+function applyTheme(theme) {
+  document.body.classList.toggle(
+    'light-mode',
+    theme === 'light'
+  );
+
+  const button = document.getElementById('themeToggle');
+
+  if (button) {
+    button.textContent = theme === 'light'
+      ? '🌙 Dark Mode'
+      : '☀️ Light Mode';
+  }
+
+  localStorage.setItem('mfi-theme', theme);
+}
+
+function toggleTheme() {
+  const isLight = document.body.classList.contains('light-mode');
+
+  applyTheme(isLight ? 'dark' : 'light');
+}
+
+// Pulihkan tema terakhir saat halaman dibuka
+(function () {
+  const savedTheme = localStorage.getItem('mfi-theme') || 'dark';
+  applyTheme(savedTheme);
+})();
+
 </script></body></html>
