@@ -148,11 +148,30 @@ app.post('/api/sales',auth,async(req,res)=>{try{await init();const codes=cleanCo
 app.put('/api/sales/:id/account',auth,async(req,res)=>{try{await init();const codes=cleanCodes(req.body.kode_cadangan);const id=Number(req.params.id),r=await pool.query(`UPDATE sales SET kode=$1,tanggal_beli=$2,jenis=$3,harga_beli=$4,info=$5,kode_cadangan=$6,metode_beli=$7,keuntungan=GREATEST(0,diterima-$4) WHERE id=$8 RETURNING id`,[String(req.body.kode||''),String(req.body.tanggal_beli||''),String(req.body.jenis||''),rupiahNumber(req.body.harga_beli),String(req.body.info||''),JSON.stringify(codes),String(req.body.metode_beli||''),id]);if(!r.rowCount)return res.status(404).json({error:'Data tidak ditemukan'});res.json({ok:true});}catch(e){res.status(400).json({error:e.message});}});
 app.put('/api/sales/:id/penjualan',auth,async(req,res)=>{try{await init();const id=Number(req.params.id),s=(await pool.query('SELECT harga_beli FROM sales WHERE id=$1',[id])).rows[0];if(!s)return res.status(404).json({error:'Data tidak ditemukan'});const st=await settingsObj(),tempat=String(req.body.tempat||''),toko=String(req.body.toko||''),bayar=String(req.body.metode_bayar||''),tc=st.tempat.find(x=>x.nama===tempat),bc=st.metode_bayar.find(x=>x.nama===bayar),jual=rupiahNumber(req.body.harga_jual),pot=Math.round(jual*(Number(tc?.potongan)||0)/100),gar=Number(bc?.garansi)||0,dit=Math.max(0,jual-pot),unt=Math.max(0,dit-Number(s.harga_beli));await pool.query(`UPDATE sales SET tempat=$1,toko=$2,tanggal_jual=$3,tanggal_konfirmasi=$4,metode_bayar=$5,garansi=$6,pembeli=$7,pesanan=$8,harga_jual=$9,potongan=$10,diterima=$11,keuntungan=$12 WHERE id=$13`,[tempat,toko,String(req.body.tanggal_jual||''),String(req.body.tanggal_konfirmasi||''),bayar,gar,String(req.body.pembeli||''),String(req.body.pesanan||''),jual,pot,dit,unt,id]);res.json({ok:true,potongan:pot,garansi:gar});}catch(e){res.status(400).json({error:e.message});}});
 app.put('/api/sales/:id/bukti', auth, async (req, res) => {
+app.put('/api/sales/:id/bukti', auth, async (req, res) => {
   try {
     await init();
 
     const id = Number(req.params.id);
-    const bukti = String(req.body.bukti_status || 'belum');
+
+    const bukti = String(
+      req.body?.bukti_status || 'belum'
+    ).trim().toLowerCase();
+
+    const statusValid = [
+      'belum',
+      'screenshot',
+      'upload',
+      'upload_itemku',
+      'upload_website',
+      'upload_website_itemku'
+    ];
+
+    console.log('UPDATE BUKTI:', {
+      id,
+      bukti,
+      body: req.body
+    });
 
     if (!Number.isInteger(id) || id <= 0) {
       return res.status(400).json({
@@ -160,9 +179,11 @@ app.put('/api/sales/:id/bukti', auth, async (req, res) => {
       });
     }
 
-    if (!VALID_BUKTI_STATUS.includes(bukti)) {
+    if (!statusValid.includes(bukti)) {
       return res.status(400).json({
-        error: 'Status bukti tidak valid'
+        error: 'Status bukti tidak valid',
+        status_diterima: bukti,
+        status_diizinkan: statusValid
       });
     }
 
@@ -180,7 +201,7 @@ app.put('/api/sales/:id/bukti', auth, async (req, res) => {
       });
     }
 
-    res.json({
+    return res.json({
       ok: true,
       id: Number(result.rows[0].id),
       bukti_status: result.rows[0].bukti_status
@@ -189,7 +210,7 @@ app.put('/api/sales/:id/bukti', auth, async (req, res) => {
   } catch (e) {
     console.error('Error update bukti:', e);
 
-    res.status(500).json({
+    return res.status(500).json({
       error: e.message
     });
   }
