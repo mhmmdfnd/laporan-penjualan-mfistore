@@ -179,7 +179,11 @@ app.put('/api/sales/:id/bukti', auth, async (req, res) => {
         error: 'ID data tidak valid'
       });
     }
-
+console.log('DEBUG STATUS BUKTI:', {
+  body: req.body,
+  bukti: bukti,
+  statusValid: statusValid
+});
     if (!statusValid.includes(bukti)) {
   return res.status(400).json({
     error: 'Status bukti tidak valid',
