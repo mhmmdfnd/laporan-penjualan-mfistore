@@ -1567,7 +1567,51 @@ function buktiSelect(x){
   const v=normalisasiBukti(x.bukti_status);
   return `<select class="bukti-select ${daftarBukti.some(([k])=>k===v)?v:'belum'}" onchange="ubahBukti(${x.id},this)">${daftarBukti.map(([k,l])=>`<option value="${k}" ${v===k?'selected':''}>${l}</option>`).join('')}</select>`;
 }
-async function ubahBukti(id,el){const old=el.value;try{await api('/api/sales/'+id+'/bukti',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({bukti_status:old})});el.className='bukti-select '+old;if(!$('fb')||!$('fb').value||$('fb').value===old){}else{await load()}}catch(e){await appAlert(e.message||'Gagal menyimpan status bukti');await load()}}
+async function ubahBukti(id, el) {
+  const status = el.value;
+
+  const statusValid = [
+    'belum',
+    'screenshot',
+    'upload_itemku',
+    'upload_website',
+    'upload_website_itemku'
+  ];
+
+  if (!statusValid.includes(status)) {
+    await appAlert('Status bukti tidak dikenal: ' + status);
+    await load();
+    return;
+  }
+
+  try {
+    await api('/api/sales/' + id + '/bukti', {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        bukti_status: status
+      })
+    });
+
+    el.className = 'bukti-select ' + status;
+
+    if (
+      $('fb') &&
+      $('fb').value &&
+      $('fb').value !== status
+    ) {
+      await load();
+    }
+
+  } catch (e) {
+    await appAlert(
+      e.message || 'Gagal menyimpan status bukti'
+    );
+    await load();
+  }
+}
 async function load(){let p=new URLSearchParams({q:$('q').value,status:$('fs').value,jenis:$('fj').value,tempat:$('ftempat')?.value||'',toko:$('ftoko')?.value||'',bukti:'',from:$('dateFrom').value,to:$('dateTo').value});let rows=await api('/api/sales?'+p);const filterBukti=$('fb')?.value||'';if(filterBukti)rows=rows.filter(x=>normalisasiBukti(x.bukti_status)===filterBukti);$('filterText').textContent=($('dateFrom').value||$('dateTo').value)?(($('dateFrom').value||'awal')+' s/d '+($('dateTo').value||'akhir')):'Semua tanggal';$('count').textContent=rows.length+' data';$('tbody').innerHTML=rows.length?rows.map((x,i)=>`<tr>
 <td>${i+1}</td><td><span class="status ${x.hackback?'hb':(x.tanggal_jual?'sold':'avail')}">${x.hackback?'HB':(x.tanggal_jual?'Sold':'Available')}</span></td><td>${buktiSelect(x)}</td><td><b>${esc(x.kode)}</b></td><td>${esc(x.tanggal_beli)}</td><td>${esc(x.jenis)}</td><td class="money">${x.hackback?'-':''}${rp(x.harga_beli)}</td><td class="account-info-cell">${esc(x.info||'-')}</td><td class="backup-codes-cell">${(Array.isArray(x.kode_cadangan)?x.kode_cadangan:[x.kode_cadangan||'']).filter(Boolean).map((c,n)=>`<div><span>${n+1}.</span> <b>${esc(c)}</b></div>`).join('')||'-'}</td><td>${esc(x.metode_beli)}</td><td>${esc(x.toko||'-')}</td><td>${esc(x.tempat)}</td><td>${esc(x.tanggal_jual||'-')}</td><td>${esc(x.tanggal_konfirmasi||'-')}</td><td>${esc(x.metode_bayar)}</td><td>${x.garansi} hari</td><td>${esc(x.pembeli||'-')}</td><td>${esc(x.pesanan||'-')}</td><td class="money">${rp(x.harga_jual)}</td><td class="money">${rp(x.potongan)}</td><td class="money"><b>${rp(x.diterima)}</b></td><td class="money"><b style="color:${x.keuntungan>=0?'#15803d':'#dc2626'}">${rp(x.keuntungan)}</b></td><td><div class="action-row"><button class="btn blue mini edit-action" onclick='editAccount(${JSON.stringify(x)})'>Edit</button><button class="btn green mini sale-action" onclick='openSale(${JSON.stringify(x)})'>Penjualan</button><button class="btn reset-sale-btn mini" onclick="resetSaleData(${x.id},'${esc(x.kode)}')" ${(!x.tanggal_jual&&!x.hackback&&!Number(x.harga_jual))?'disabled':''}>↺ Reset</button><label class="hackback-action" title="Tandai akun sebagai Hackback"><input type="checkbox" ${x.hackback?'checked':''} onchange="toggleHackback(${x.id},this.checked)">HB</label><button class="btn red mini delete-action" onclick="del(${x.id})">Hapus</button></div></td></tr>`).join(''):'<tr><td colspan="22" style="text-align:center;padding:30px">Belum ada data</td></tr>'}
 async function loadAccountTotals(){
