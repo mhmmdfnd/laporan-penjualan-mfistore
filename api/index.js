@@ -234,5 +234,12 @@ app.get('/api/export',auth,async(req,res)=>{try{await init();const rows=(await p
 const telegramHandler = require('./telegram');
 app.post('/api/telegram', (req,res)=>telegramHandler(req,res,{getPool:()=>pool, init, settingsObj}));
 
-app.get('*',(req,res)=>res.sendFile(path.join(process.cwd(),'public','index.html')));
+app.get('*',(req,res)=>res.sendFile(path.join(process.cwd(),'public','index.html')));\
+app.get('/api/debug-version', (req, res) => {
+  res.json({
+    version: 'MFI-BUKTI-20261223-V2',
+    source: 'api/index.js',
+    timestamp: new Date().toISOString()
+  });
+});
 module.exports=app;
