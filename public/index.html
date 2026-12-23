@@ -1464,7 +1464,16 @@ function appAlert(message,title='Informasi'){return openAppDialog({title,message
 function appConfirm(message,title='Konfirmasi'){return openAppDialog({title,message,type:'confirm',icon:'?',okText:'Lanjutkan',cancelText:'Batal'})}
 function appPrompt(message,title='Input',value=''){return openAppDialog({title,message,type:'prompt',input:true,inputValue:value,icon:'✎',okText:'Simpan',cancelText:'Batal'})}
 
-async function api(url,opt={}){const r=await fetch(url,opt);if(r.status===401){showLogin();throw Error("login")};if(!r.ok)throw Error(await r.text());return r.json()}
+// Permintaan GET yang sama dan sedang berjalan dipakai bersama agar data tidak diunduh berulang.
+const inflight=new Map();let SETTINGS_READY=Promise.resolve();
+function api(url,opt={}){
+  if(String(opt.method||'GET').toUpperCase()!=='GET'){inflight.clear();return apiFetch(url,opt);}
+  const u=new URL(url,location.origin);
+  const key=u.pathname+'?'+new URLSearchParams([...u.searchParams].filter(([,v])=>v));
+  if(!inflight.has(key)){const p=apiFetch(url,opt).finally(()=>{if(inflight.get(key)===p)inflight.delete(key)});inflight.set(key,p);}
+  return inflight.get(key);
+}
+async function apiFetch(url,opt={}){const r=await fetch(url,opt);if(r.status===401){showLogin();throw Error("login")};if(!r.ok)throw Error(await r.text());return r.json()}
 let CURRENT_USER=null;let USERS=[];
 function applyRoleUI(){const isAdmin=CURRENT_USER?.role==='admin';document.querySelectorAll('.admin-only').forEach(el=>el.style.display=isAdmin?'':'none');if(!isAdmin && $('users') && !$('users').classList.contains('hidden'))tab('data');}
 function fmtDate(v){try{return v?new Date(v).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}):'-'}catch{return '-'}}
@@ -1520,20 +1529,9 @@ async function showApp(){
   startIdleMonitor();
 
   try {
-    // Pastikan pengaturan jenis akun dan toko selesai dimuat.
-    await loadSettings();
-
-    // Pastikan semua pilihan filter sudah tersedia.
-    populateInventoryFilters();
-
-    // Muat data dashboard setelah filter siap.
-    await load();
-
-    await stats();
-
-    // Perbarui ringkasan akun.
-    await loadInventorySummary();
-
+    // Semua data dimuat bersamaan; tabel menunggu pengaturan selesai sebelum ditampilkan.
+    SETTINGS_READY=loadSettings().then(()=>populateInventoryFilters()).catch(e=>console.error('Gagal memuat pengaturan:',e));
+    await Promise.all([SETTINGS_READY,load(),stats(),loadInventorySummary()]);
   } catch (error) {
     console.error('Gagal menyiapkan dashboard:', error);
   }
@@ -1612,7 +1610,7 @@ async function ubahBukti(id, el) {
     await load();
   }
 }
-async function load(){let p=new URLSearchParams({q:$('q').value,status:$('fs').value,jenis:$('fj').value,tempat:$('ftempat')?.value||'',toko:$('ftoko')?.value||'',bukti:'',from:$('dateFrom').value,to:$('dateTo').value});let rows=await api('/api/sales?'+p);const filterBukti=$('fb')?.value||'';if(filterBukti)rows=rows.filter(x=>normalisasiBukti(x.bukti_status)===filterBukti);$('filterText').textContent=($('dateFrom').value||$('dateTo').value)?(($('dateFrom').value||'awal')+' s/d '+($('dateTo').value||'akhir')):'Semua tanggal';$('count').textContent=rows.length+' data';$('tbody').innerHTML=rows.length?rows.map((x,i)=>`<tr>
+async function load(){let p=new URLSearchParams({q:$('q').value,status:$('fs').value,jenis:$('fj').value,tempat:$('ftempat')?.value||'',toko:$('ftoko')?.value||'',bukti:'',from:$('dateFrom').value,to:$('dateTo').value});if(!$('tbody').innerHTML.trim())$('tbody').innerHTML='<tr><td colspan="22" style="text-align:center;padding:30px">Memuat data...</td></tr>';let [rows]=await Promise.all([api('/api/sales?'+p),SETTINGS_READY]);const filterBukti=$('fb')?.value||'';if(filterBukti)rows=rows.filter(x=>normalisasiBukti(x.bukti_status)===filterBukti);$('filterText').textContent=($('dateFrom').value||$('dateTo').value)?(($('dateFrom').value||'awal')+' s/d '+($('dateTo').value||'akhir')):'Semua tanggal';$('count').textContent=rows.length+' data';$('tbody').innerHTML=rows.length?rows.map((x,i)=>`<tr>
 <td>${i+1}</td><td><span class="status ${x.hackback?'hb':(x.tanggal_jual?'sold':'avail')}">${x.hackback?'HB':(x.tanggal_jual?'Sold':'Available')}</span></td><td>${buktiSelect(x)}</td><td><b>${esc(x.kode)}</b></td><td>${esc(x.tanggal_beli)}</td><td>${esc(x.jenis)}</td><td class="money">${x.hackback?'-':''}${rp(x.harga_beli)}</td><td class="account-info-cell">${esc(x.info||'-')}</td><td class="backup-codes-cell">${(Array.isArray(x.kode_cadangan)?x.kode_cadangan:[x.kode_cadangan||'']).filter(Boolean).map((c,n)=>`<div><span>${n+1}.</span> <b>${esc(c)}</b></div>`).join('')||'-'}</td><td>${esc(x.metode_beli)}</td><td>${esc(x.toko||'-')}</td><td>${esc(x.tempat)}</td><td>${esc(x.tanggal_jual||'-')}</td><td>${esc(x.tanggal_konfirmasi||'-')}</td><td>${esc(x.metode_bayar)}</td><td>${x.garansi} hari</td><td>${esc(x.pembeli||'-')}</td><td>${esc(x.pesanan||'-')}</td><td class="money">${rp(x.harga_jual)}</td><td class="money">${rp(x.potongan)}</td><td class="money"><b>${rp(x.diterima)}</b></td><td class="money"><b style="color:${x.keuntungan>=0?'#15803d':'#dc2626'}">${rp(x.keuntungan)}</b></td><td><div class="action-row"><button class="btn blue mini edit-action" onclick='editAccount(${JSON.stringify(x)})'>Edit</button><button class="btn green mini sale-action" onclick='openSale(${JSON.stringify(x)})'>Penjualan</button><button class="btn reset-sale-btn mini" onclick="resetSaleData(${x.id},'${esc(x.kode)}')" ${(!x.tanggal_jual&&!x.hackback&&!Number(x.harga_jual))?'disabled':''}>↺ Reset</button><label class="hackback-action" title="Tandai akun sebagai Hackback"><input type="checkbox" ${x.hackback?'checked':''} onchange="toggleHackback(${x.id},this.checked)">HB</label><button class="btn red mini delete-action" onclick="del(${x.id})">Hapus</button></div></td></tr>`).join(''):'<tr><td colspan="22" style="text-align:center;padding:30px">Belum ada data</td></tr>'}
 async function loadAccountTotals(){
   const ids=['allAccountTotal','uploadAccountTotal','uploadItemkuAccountTotal','uploadWebsiteAccountTotal','uploadWebsiteItemkuAccountTotal','screenshotAccountTotal','belumAccountTotal','hbAccountTotal','soldAccountTotal'];
@@ -1860,5 +1858,5 @@ async function loadReport(){
 function resetReport(){
   $('reportFrom').value='';$('reportTo').value='';loadReport();
 }
-function clearDateFilter(){$('dateFrom').value='';$('dateTo').value='';load();stats()}loadSettings().then(()=>{updateKodePrefix();populateInventoryFilters();$('potongan').value='Rp 0';check();loadInventorySummary()}).catch(e=>{console.error(e);check()});
+function clearDateFilter(){$('dateFrom').value='';$('dateTo').value='';load();stats()}updateKodePrefix();$('potongan').value='Rp 0';check();
 </script></body></html>
