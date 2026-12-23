@@ -3,154 +3,9 @@ const crypto = require('crypto');
 const { Pool } = require('pg');
 const path = require('path');
 
-const https = require('https');
-
-// ================= TELEGRAM BOT (USER TERBATAS) =================
-// Fitur ini sengaja dibuat sebagai tambahan terisolasi agar fungsi website lama tetap berjalan.
-const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || '';
-const TELEGRAM_WEBHOOK_SECRET = process.env.TELEGRAM_WEBHOOK_SECRET || '';
-const TELEGRAM_ADMIN_IDS = String(process.env.TELEGRAM_ADMIN_IDS || '').split(',').map(x=>x.trim()).filter(Boolean);
-const TG_API = TELEGRAM_BOT_TOKEN ? `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}` : '';
-
-function tgWibDate(){
-  const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
-  const o=Object.fromEntries(parts.map(x=>[x.type,x.value]));
-  return `${o.year}-${o.month}-${o.day}`;
-}
-function tgRequest(method, payload={}){
-  return new Promise((resolve,reject)=>{
-    if(!TG_API) return reject(new Error('TELEGRAM_BOT_TOKEN belum diatur'));
-    const u=new URL(TG_API+'/'+method);
-    const body=JSON.stringify(payload);
-    const req=https.request(u,{method:'POST',headers:{'Content-Type':'application/json','Content-Length':Buffer.byteLength(body)}},r=>{
-      let d='';r.on('data',c=>d+=c);r.on('end',()=>{try{const j=JSON.parse(d);if(!j.ok)return reject(new Error(j.description||'Telegram API error'));resolve(j.result);}catch(e){reject(e);}});
-    });
-    req.on('error',reject);req.write(body);req.end();
-  });
-}
-function tgIsAdmin(id){return TELEGRAM_ADMIN_IDS.includes(String(id));}
-async function tgAllowed(id){
-  if(tgIsAdmin(id)) return true;
-  const r=await pool.query('SELECT 1 FROM telegram_users WHERE telegram_id=$1 AND active=TRUE',[String(id)]);
-  return !!r.rowCount;
-}
-async function tgSend(chatId,text,extra={}){return tgRequest('sendMessage',{chat_id:chatId,text,...extra});}
-function tgKeyboard(rows){return {keyboard:rows,resize_keyboard:true,one_time_keyboard:false};}
-function tgRemoveKeyboard(){return {remove_keyboard:true};}
-async function tgEnsureTables(){
-  await pool.query(`CREATE TABLE IF NOT EXISTS telegram_users(id SERIAL PRIMARY KEY, telegram_id TEXT UNIQUE NOT NULL, display_name TEXT DEFAULT '', active BOOLEAN NOT NULL DEFAULT TRUE, created_at TIMESTAMPTZ DEFAULT NOW())`);
-  await pool.query(`CREATE TABLE IF NOT EXISTS telegram_sessions(telegram_id TEXT PRIMARY KEY, state TEXT NOT NULL DEFAULT 'idle', data JSONB NOT NULL DEFAULT '{}'::jsonb, updated_at TIMESTAMPTZ DEFAULT NOW())`);
-}
-async function tgSession(id){const r=await pool.query('SELECT state,data FROM telegram_sessions WHERE telegram_id=$1',[String(id)]);return r.rowCount?r.rows[0]:{state:'idle',data:{}};}
-async function tgSetSession(id,state,data){await pool.query(`INSERT INTO telegram_sessions(telegram_id,state,data,updated_at) VALUES($1,$2,$3,NOW()) ON CONFLICT(telegram_id) DO UPDATE SET state=EXCLUDED.state,data=EXCLUDED.data,updated_at=NOW()`,[String(id),state,JSON.stringify(data||{})]);}
-async function tgClearSession(id){await pool.query('DELETE FROM telegram_sessions WHERE telegram_id=$1',[String(id)]);}
-async function tgNextCode(jenis){
-  const st=await settingsObj(); const j=st.jenis.find(x=>x.nama===jenis); const prefix=j?.prefix||'ACC-';
-  const r=await pool.query(`SELECT kode FROM sales WHERE kode LIKE $1`,[prefix+'%']);
-  let max=0; for(const x of r.rows){const m=String(x.kode||'').match(/(\d+)$/);if(m)max=Math.max(max,Number(m[1]));}
-  return prefix+(max+1);
-}
-function tgMenu(){return tgKeyboard([[{text:'➕ Tambah Akun'}],[{text:'👤 Kelola User'}],[{text:'🆔 ID Saya'}]]);}
-async function tgStart(chatId,user){
-  const id=user.id;
-  if(!(await tgAllowed(id))){await tgSend(chatId,`❌ Akses ditolak.\n\nTelegram ID Anda: ${id}\n\nMinta Admin menambahkan ID ini ke daftar user yang diizinkan.`);return;}
-  await tgClearSession(id);
-  await tgSend(chatId,'Selamat datang di bot MFI Store. Pilih menu:',{reply_markup:tgMenu()});
-}
-async function tgJenis(chatId,id){
-  const st=await settingsObj();
-  const rows=st.jenis.map(x=>[{text:x.nama,callback_data:`tg:jenis:${x.id}`}]);
-  rows.push([{text:'❌ Batal',callback_data:'tg:cancel'}]);
-  await tgSend(chatId,'Pilih **Jenis Akun**:',{parse_mode:'Markdown',reply_markup:{inline_keyboard:rows}});
-}
-async function tgBeginAdd(chatId,id){
-  await tgSetSession(id,'wait_jenis',{}); await tgJenis(chatId,id);
-}
-async function tgAsk(chatId,text){await tgSend(chatId,text,{reply_markup:tgRemoveKeyboard()});}
-async function tgHandleText(msg){
-  const chatId=msg.chat.id,id=msg.from.id,text=String(msg.text||'').trim();
-  if(text==='/id'||text==='🆔 ID Saya'){await tgSend(chatId,`🆔 Telegram ID Anda: ${id}`);return;}
-  if(!(await tgAllowed(id))){await tgSend(chatId,`❌ Akses ditolak. Telegram ID Anda: ${id}`);return;}
-  if(text==='/start'||text==='Menu')return tgStart(chatId,msg.from);
-  if(text==='➕ Tambah Akun'||text==='/tambahakun')return tgBeginAdd(chatId,id);
-  if(text==='👤 Kelola User'){
-    if(!tgIsAdmin(id)) return tgSend(chatId,'❌ Menu ini hanya untuk Admin.');
-    return tgSend(chatId,'Kelola user Telegram:',{reply_markup:tgKeyboard([[{text:'➕ Tambah User'},{text:'📋 Daftar User'}],[{text:'➖ Nonaktifkan User'}],[{text:'🔙 Menu Utama'}]])});
-  }
-  if(text==='🔙 Menu Utama')return tgStart(chatId,msg.from);
-  if(text==='➕ Tambah User'&&tgIsAdmin(id)){await tgSetSession(id,'admin_add_user',{});return tgAsk(chatId,'Kirim **Telegram ID** user yang ingin diizinkan.\n\nContoh: `123456789`',);}
-  if(text==='📋 Daftar User'&&tgIsAdmin(id)){const r=await pool.query('SELECT telegram_id,display_name,active FROM telegram_users ORDER BY id');if(!r.rowCount)return tgSend(chatId,'Belum ada user tambahan.');return tgSend(chatId,'👥 User Telegram:\n\n'+r.rows.map(x=>`${x.active?'🟢':'🔴'} ${x.telegram_id}${x.display_name?' — '+x.display_name:''}`).join('\n'));}
-  if(text==='➖ Nonaktifkan User'&&tgIsAdmin(id)){await tgSetSession(id,'admin_remove_user',{});return tgAsk(chatId,'Kirim Telegram ID user yang ingin dinonaktifkan.');}
-  const sess=await tgSession(id);
-  if(sess.state==='admin_add_user'&&tgIsAdmin(id)){
-    if(!/^\d+$/.test(text))return tgSend(chatId,'❌ Telegram ID harus berupa angka.');
-    await pool.query(`INSERT INTO telegram_users(telegram_id,display_name,active) VALUES($1,$2,TRUE) ON CONFLICT(telegram_id) DO UPDATE SET active=TRUE,display_name=EXCLUDED.display_name`,[text,'']);
-    await tgClearSession(id);return tgSend(chatId,`✅ User ${text} sekarang diizinkan menggunakan bot.`,{reply_markup:tgMenu()});
-  }
-  if(sess.state==='admin_remove_user'&&tgIsAdmin(id)){
-    if(!/^\d+$/.test(text))return tgSend(chatId,'❌ Telegram ID harus berupa angka.');
-    const r=await pool.query('UPDATE telegram_users SET active=FALSE WHERE telegram_id=$1 RETURNING telegram_id',[text]);
-    await tgClearSession(id);return tgSend(chatId,r.rowCount?`✅ User ${text} dinonaktifkan.`:`❌ User ${text} tidak ditemukan.`,{reply_markup:tgMenu()});
-  }
-  if(sess.state==='wait_kode'){
-    const expected=String(sess.data.kode||'');
-    if(text!==expected)return tgSend(chatId,`Kode akun otomatis adalah **${expected}**. Jika benar, kirim: ${expected}`,{parse_mode:'Markdown'});
-  }
-  if(sess.state==='wait_harga'){
-    const n=rupiahNumber(text);if(!n)return tgSend(chatId,'❌ Harga beli harus berupa angka. Contoh: 150000');
-    const d={...sess.data,harga_beli:n};await tgSetSession(id,'wait_info',d);return tgAsk(chatId,'Masukkan **Info Akun**.\n\nContoh: Login Google, Login Moonton, dll.');
-  }
-  if(sess.state==='wait_info'){
-    const d={...sess.data,info:text};await tgSetSession(id,'wait_cadangan',d);return tgAsk(chatId,'Masukkan **Kode Cadangan** 8 digit.\n\nJika lebih dari satu, kirim satu per baris atau pisahkan spasi.');
-  }
-  if(sess.state==='wait_cadangan'){
-    const codes=text.split(/[\s,]+/).map(x=>x.replace(/\s+/g,'')).filter(Boolean);if(!codes.length||codes.some(x=>!/^\d{8}$/.test(x))||codes.length>10)return tgSend(chatId,'❌ Setiap kode cadangan harus tepat 8 digit dan maksimal 10 kode.');
-    const d={...sess.data,kode_cadangan:codes};const st=await settingsObj();const rows=st.metode_beli.map(x=>[{text:x.nama,callback_data:`tg:beli:${x.id}`}]);rows.push([{text:'❌ Batal',callback_data:'tg:cancel'}]);await tgSetSession(id,'wait_beli',d);return tgSend(chatId,'Pilih **Metode Pembelian**:',{parse_mode:'Markdown',reply_markup:{inline_keyboard:rows}});
-  }
-  await tgSend(chatId,'Silakan pilih menu yang tersedia.',{reply_markup:tgMenu()});
-}
-async function tgHandleCallback(q){
-  const id=q.from.id,chatId=q.message.chat.id,data=String(q.data||''); await tgRequest('answerCallbackQuery',{callback_query_id:q.id});
-  if(!(await tgAllowed(id))){return tgSend(chatId,`❌ Akses ditolak. Telegram ID Anda: ${id}`);}
-  if(data==='tg:cancel'){await tgClearSession(id);return tgSend(chatId,'❌ Input dibatalkan.',{reply_markup:tgMenu()});}
-  const sess=await tgSession(id); const st=await settingsObj();
-  if(data.startsWith('tg:jenis:')){
-    const jid=Number(data.split(':')[2]),j=st.jenis.find(x=>x.id===jid);if(!j)return tgSend(chatId,'Jenis akun tidak ditemukan.');
-    const kode=await tgNextCode(j.nama);const d={jenis:j.nama,kode};await tgSetSession(id,'wait_harga',d);return tgAsk(chatId,`✅ Jenis: ${j.nama}\n🔢 Kode akun otomatis: **${kode}**\n📅 Tanggal beli otomatis: **${tgWibDate()}**\n\nMasukkan **Harga Beli**:`,);
-  }
-  if(data.startsWith('tg:beli:')){
-    const mid=Number(data.split(':')[2]),m=st.metode_beli.find(x=>x.id===mid);if(!m)return tgSend(chatId,'Metode pembelian tidak ditemukan.');
-    const d={...sess.data,metode_beli:m.nama,tanggal_beli:tgWibDate()};
-    const summary=`📋 **KONFIRMASI AKUN**\n\nKode: ${d.kode}\nJenis: ${d.jenis}\nTanggal Beli: ${d.tanggal_beli}\nHarga Beli: Rp${Number(d.harga_beli).toLocaleString('id-ID')}\nInfo: ${d.info}\nKode Cadangan: ${d.kode_cadangan.join(' | ')}\nMetode Pembelian: ${d.metode_beli}`;
-    await tgSetSession(id,'confirm',d);return tgSend(chatId,summary,{parse_mode:'Markdown',reply_markup:{inline_keyboard:[[{text:'✅ Simpan',callback_data:'tg:save'},{text:'❌ Batal',callback_data:'tg:cancel'}]]}});
-  }
-  if(data==='tg:save'){
-    if(sess.state!=='confirm')return tgSend(chatId,'Sesi input sudah tidak aktif.');
-    const d=sess.data;await pool.query(`INSERT INTO sales(kode,tanggal_beli,jenis,harga_beli,info,kode_cadangan,metode_beli) VALUES($1,$2,$3,$4,$5,$6,$7)`,[d.kode,d.tanggal_beli,d.jenis,d.harga_beli,d.info,JSON.stringify(d.kode_cadangan),d.metode_beli]);
-    await tgClearSession(id);return tgSend(chatId,`✅ Akun berhasil disimpan.\n\nKode: ${d.kode}\nJenis: ${d.jenis}\nTanggal: ${d.tanggal_beli}`,{reply_markup:tgMenu()});
-  }
-}
-async function telegramWebhook(req,res){
-  try{
-    if(TELEGRAM_WEBHOOK_SECRET && String(req.headers['x-telegram-bot-api-secret-token']||'')!==TELEGRAM_WEBHOOK_SECRET)return res.status(403).json({ok:false,error:'Webhook secret tidak valid'});
-    await init(); await tgEnsureTables();
-    const u=req.body||{};
-    if(u.callback_query) await tgHandleCallback(u.callback_query); else if(u.message) await tgHandleText(u.message);
-    res.json({ok:true});
-  }catch(e){console.error('Telegram webhook:',e);res.status(500).json({ok:false,error:e.message});}
-}
-
 const app = express();
 app.use(express.json({limit:'2mb'}));
 app.use(express.urlencoded({extended:true}));
-app.post('/api/telegram',telegramWebhook);
-app.post('/api/itemku/telegram',telegramWebhook);
-app.get('/api/telegram/set-webhook',async(req,res)=>{
-  try{await init();await tgEnsureTables();const secret=String(req.query.secret||'');if(!TELEGRAM_WEBHOOK_SECRET||secret!==TELEGRAM_WEBHOOK_SECRET)return res.status(403).json({error:'Secret tidak valid'});const base=`${req.protocol}://${req.get('host')}`;const result=await tgRequest('setWebhook',{url:`${base}/api/telegram`,secret_token:TELEGRAM_WEBHOOK_SECRET});res.json({ok:true,result});}
-  catch(e){res.status(500).json({ok:false,error:e.message});}
-});
-// ================= END TELEGRAM BOT =================
-
 
 const DATABASE_URL = process.env.DATABASE_URL;
 if (!DATABASE_URL) console.warn('DATABASE_URL belum diatur.');
@@ -193,7 +48,20 @@ async function ensureSchema(){
     await pool.query(`CREATE TABLE IF NOT EXISTS sales(id SERIAL PRIMARY KEY, kode TEXT, tanggal_beli TEXT, jenis TEXT, harga_beli BIGINT DEFAULT 0, info TEXT, kode_cadangan JSONB DEFAULT '[]'::jsonb, metode_beli TEXT, tempat TEXT, tanggal_jual TEXT, tanggal_konfirmasi TEXT, metode_bayar TEXT, garansi INTEGER DEFAULT 0, pembeli TEXT, pesanan TEXT, harga_jual BIGINT DEFAULT 0, potongan BIGINT DEFAULT 0, diterima BIGINT DEFAULT 0, keuntungan BIGINT DEFAULT 0, hackback BOOLEAN DEFAULT FALSE, tanggal_hackback TEXT, bukti_status TEXT DEFAULT 'belum', created_at TIMESTAMPTZ DEFAULT NOW());`);
     await pool.query(`ALTER TABLE sales ADD COLUMN IF NOT EXISTS toko TEXT DEFAULT '';`);
     await pool.query(`ALTER TABLE sales ADD COLUMN IF NOT EXISTS bukti_status TEXT DEFAULT 'belum';`);
-    await pool.query(`UPDATE sales SET bukti_status='belum' WHERE bukti_status IS NULL OR bukti_status='' OR bukti_status NOT IN ('belum','screenshot','upload','upload_itemku','upload_website','upload_website_itemku');`);
+    await pool.query(`
+  UPDATE sales
+  SET bukti_status = 'belum'
+  WHERE bukti_status IS NULL
+     OR bukti_status = ''
+     OR bukti_status NOT IN (
+       'belum',
+       'screenshot',
+       'upload',
+       'upload_itemku',
+       'upload_website',
+       'upload_website_itemku'
+     );
+`);
     await pool.query(`CREATE TABLE IF NOT EXISTS expenses(id SERIAL PRIMARY KEY, tanggal TEXT NOT NULL, jenis TEXT NOT NULL, keterangan TEXT DEFAULT '', jumlah BIGINT NOT NULL, toko TEXT DEFAULT '', created_at TIMESTAMPTZ DEFAULT NOW());`);
     await pool.query(`ALTER TABLE expenses ADD COLUMN IF NOT EXISTS toko TEXT DEFAULT '';`);
     const u=await pool.query('SELECT id FROM users WHERE username=$1',['admin']);
@@ -203,7 +71,7 @@ async function ensureSchema(){
 }
 async function init(){
   if(initPromise) return initPromise;
-  initPromise=(async()=>{await bootstrap(); await ensureSchema(); if(TELEGRAM_BOT_TOKEN) await tgEnsureTables();})();
+  initPromise=(async()=>{await bootstrap(); await ensureSchema();})();
   return initPromise;
 }
 
@@ -247,14 +115,112 @@ app.post('/api/toko',auth,async(req,res)=>{try{await init();const nama=String(re
 app.put('/api/toko/:id',auth,async(req,res)=>{try{await init();const nama=String(req.body.nama||'').trim();if(!nama)return res.status(400).json({error:'Nama toko wajib diisi'});const r=await pool.query('UPDATE stores SET nama=$1 WHERE id=$2 RETURNING id,nama',[nama,Number(req.params.id)]);if(!r.rowCount)return res.status(404).json({error:'Toko tidak ditemukan'});res.json({id:Number(r.rows[0].id),nama:r.rows[0].nama});}catch(e){res.status(400).json({error:e.code==='23505'?'Nama toko sudah ada':e.message});}});
 app.delete('/api/toko/:id',auth,async(req,res)=>{try{await init();await pool.query('DELETE FROM stores WHERE id=$1',[Number(req.params.id)]);res.json({ok:true});}catch(e){res.status(500).json({error:e.message});}});
 
-const VALID_BUKTI_STATUS=['belum','screenshot','upload','upload_itemku','upload_website','upload_website_itemku'];
-function mapSale(x){const bs=VALID_BUKTI_STATUS.includes(String(x.bukti_status))?String(x.bukti_status):'belum';return {...x,id:Number(x.id),toko:String(x.toko||''),harga_beli:Number(x.harga_beli)||0,harga_jual:Number(x.harga_jual)||0,potongan:Number(x.potongan)||0,diterima:Number(x.diterima)||0,keuntungan:Number(x.keuntungan)||0,garansi:Number(x.garansi)||0,bukti_status:bs,kode_cadangan:Array.isArray(x.kode_cadangan)?x.kode_cadangan:[]};}
+const VALID_BUKTI_STATUS = [
+  'belum',
+  'screenshot',
+  'upload',
+  'upload_itemku',
+  'upload_website',
+  'upload_website_itemku'
+];
+
+function mapSale(x) {
+  const raw = String(x.bukti_status || 'belum');
+  const bs = VALID_BUKTI_STATUS.includes(raw) ? raw : 'belum';
+
+  return {
+    ...x,
+    id: Number(x.id),
+    toko: String(x.toko || ''),
+    harga_beli: Number(x.harga_beli) || 0,
+    harga_jual: Number(x.harga_jual) || 0,
+    potongan: Number(x.potongan) || 0,
+    diterima: Number(x.diterima) || 0,
+    keuntungan: Number(x.keuntungan) || 0,
+    garansi: Number(x.garansi) || 0,
+    bukti_status: bs,
+    kode_cadangan: Array.isArray(x.kode_cadangan) ? x.kode_cadangan : []
+  };
+}
 app.get('/api/sales',auth,async(req,res)=>{try{await init();const r=await pool.query('SELECT * FROM sales ORDER BY id DESC');const q=String(req.query.q||'').toLowerCase(),status=String(req.query.status||''),jenis=String(req.query.jenis||''),tempat=String(req.query.tempat||''),toko=String(req.query.toko||''),bukti=String(req.query.bukti||''),from=String(req.query.from||''),to=String(req.query.to||'');const rows=r.rows.map(mapSale).filter(x=>{const hay=[x.kode,x.jenis,x.info,...x.kode_cadangan,x.pembeli,x.pesanan,x.tempat,x.toko].join(' ').toLowerCase();const st=x.hackback?'HB':(x.tanggal_jual?'Sold':'Available');const d=x.hackback?(x.tanggal_hackback||x.tanggal_jual||''):(x.tanggal_jual||'');return(!q||hay.includes(q))&&(!status||status===st)&&(!jenis||jenis===x.jenis)&&(!tempat||tempat===x.tempat)&&(!toko||toko===x.toko)&&(!bukti||bukti===x.bukti_status)&&(!from||d>=from)&&(!to||d<=to);});res.json(rows);}catch(e){res.status(500).json({error:e.message});}});
 
 app.post('/api/sales',auth,async(req,res)=>{try{await init();const codes=cleanCodes(req.body.kode_cadangan),r=await pool.query(`INSERT INTO sales(kode,tanggal_beli,jenis,harga_beli,info,kode_cadangan,metode_beli) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id`,[String(req.body.kode||''),String(req.body.tanggal_beli||''),String(req.body.jenis||''),rupiahNumber(req.body.harga_beli),String(req.body.info||''),JSON.stringify(codes),String(req.body.metode_beli||'')]);res.json({id:Number(r.rows[0].id)});}catch(e){res.status(400).json({error:e.message});}});
 app.put('/api/sales/:id/account',auth,async(req,res)=>{try{await init();const codes=cleanCodes(req.body.kode_cadangan);const id=Number(req.params.id),r=await pool.query(`UPDATE sales SET kode=$1,tanggal_beli=$2,jenis=$3,harga_beli=$4,info=$5,kode_cadangan=$6,metode_beli=$7,keuntungan=GREATEST(0,diterima-$4) WHERE id=$8 RETURNING id`,[String(req.body.kode||''),String(req.body.tanggal_beli||''),String(req.body.jenis||''),rupiahNumber(req.body.harga_beli),String(req.body.info||''),JSON.stringify(codes),String(req.body.metode_beli||''),id]);if(!r.rowCount)return res.status(404).json({error:'Data tidak ditemukan'});res.json({ok:true});}catch(e){res.status(400).json({error:e.message});}});
 app.put('/api/sales/:id/penjualan',auth,async(req,res)=>{try{await init();const id=Number(req.params.id),s=(await pool.query('SELECT harga_beli FROM sales WHERE id=$1',[id])).rows[0];if(!s)return res.status(404).json({error:'Data tidak ditemukan'});const st=await settingsObj(),tempat=String(req.body.tempat||''),toko=String(req.body.toko||''),bayar=String(req.body.metode_bayar||''),tc=st.tempat.find(x=>x.nama===tempat),bc=st.metode_bayar.find(x=>x.nama===bayar),jual=rupiahNumber(req.body.harga_jual),pot=Math.round(jual*(Number(tc?.potongan)||0)/100),gar=Number(bc?.garansi)||0,dit=Math.max(0,jual-pot),unt=Math.max(0,dit-Number(s.harga_beli));await pool.query(`UPDATE sales SET tempat=$1,toko=$2,tanggal_jual=$3,tanggal_konfirmasi=$4,metode_bayar=$5,garansi=$6,pembeli=$7,pesanan=$8,harga_jual=$9,potongan=$10,diterima=$11,keuntungan=$12 WHERE id=$13`,[tempat,toko,String(req.body.tanggal_jual||''),String(req.body.tanggal_konfirmasi||''),bayar,gar,String(req.body.pembeli||''),String(req.body.pesanan||''),jual,pot,dit,unt,id]);res.json({ok:true,potongan:pot,garansi:gar});}catch(e){res.status(400).json({error:e.message});}});
-app.put('/api/sales/:id/bukti',auth,async(req,res)=>{try{await init();const id=Number(req.params.id),bukti=String(req.body.bukti_status||'belum');if(!VALID_BUKTI_STATUS.includes(bukti))return res.status(400).json({error:'Status bukti tidak valid'});const r=await pool.query('UPDATE sales SET bukti_status=$1 WHERE id=$2 RETURNING *',[bukti,id]);if(!r.rowCount)return res.status(404).json({error:'Data tidak ditemukan'});res.json({ok:true,bukti_status:bukti});}catch(e){res.status(500).json({error:e.message});}});
+app.put('/api/sales/:id/bukti', auth, async (req, res) => {
+  console.log('ROUTE BUKTI BARU TERPANGGIL', req.params.id);
+  
+  try {
+    await init();
+
+    const id = Number(req.params.id);
+
+    const bukti = String(
+      req.body?.bukti_status || 'belum'
+    ).trim().toLowerCase();
+
+    const statusValid = [
+      'belum',
+      'screenshot',
+      'upload',
+      'upload_itemku',
+      'upload_website',
+      'upload_website_itemku'
+    ];
+
+    console.log('UPDATE BUKTI:', {
+      id,
+      bukti,
+      body: req.body
+    });
+
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({
+        error: 'ID data tidak valid'
+      });
+    }
+console.log('DEBUG STATUS BUKTI:', {
+  body: req.body,
+  bukti: bukti,
+  statusValid: statusValid
+});
+    if (!statusValid.includes(bukti)) {
+  return res.status(400).json({
+    debug_version: 'MFI-BUKTI-FIX-V3',
+    error: 'Status bukti tidak valid',
+    status_diterima: bukti,
+    status_diizinkan: statusValid
+  });
+}
+
+    const result = await pool.query(
+      `UPDATE sales
+       SET bukti_status = $1
+       WHERE id = $2
+       RETURNING id, bukti_status`,
+      [bukti, id]
+    );
+
+    if (!result.rowCount) {
+      return res.status(404).json({
+        error: 'Data tidak ditemukan'
+      });
+    }
+
+    return res.json({
+      ok: true,
+      id: Number(result.rows[0].id),
+      bukti_status: result.rows[0].bukti_status
+    });
+
+  } catch (e) {
+    console.error('Error update bukti:', e);
+
+    return res.status(500).json({
+      error: e.message
+    });
+  }
+});
 app.put('/api/sales/:id/hackback',auth,async(req,res)=>{try{await init();const id=Number(req.params.id),enabled=Boolean(req.body.enabled);const d=enabled?(String(req.body.tanggal_hackback||'')||new Date().toISOString().slice(0,10)):'';const r=await pool.query('UPDATE sales SET hackback=$1,tanggal_hackback=$2 WHERE id=$3 RETURNING id',[enabled,d,id]);if(!r.rowCount)return res.status(404).json({error:'Data tidak ditemukan'});res.json({ok:true,hackback:enabled});}catch(e){res.status(500).json({error:e.message});}});
 app.put('/api/sales/:id/reset-penjualan',auth,async(req,res)=>{try{await init();const id=Number(req.params.id);const r=await pool.query(`UPDATE sales SET tempat='',toko='',tanggal_jual='',tanggal_konfirmasi='',metode_bayar='',garansi=0,pembeli='',pesanan='',harga_jual=0,potongan=0,diterima=0,keuntungan=0,hackback=FALSE,tanggal_hackback='' WHERE id=$1 RETURNING id`,[id]);if(!r.rowCount)return res.status(404).json({error:'Data tidak ditemukan'});res.json({ok:true});}catch(e){res.status(500).json({error:e.message});}});
 app.delete('/api/sales/:id',auth,async(req,res)=>{try{await init();await pool.query('DELETE FROM sales WHERE id=$1',[Number(req.params.id)]);res.json({ok:true});}catch(e){res.status(500).json({error:e.message});}});
@@ -265,6 +231,28 @@ app.get('/api/stats',auth,async(req,res)=>{try{await init();const from=String(re
 
 app.get('/api/export',auth,async(req,res)=>{try{await init();const rows=(await pool.query('SELECT * FROM sales ORDER BY id')).rows.map(mapSale);const headers=['Kode Akun','Status','Tanggal Beli','Jenis','Harga Beli','Informasi Akun','Kode Cadangan 8 Digit','Metode Pembelian','Toko','Tempat Penjualan','Tanggal Terjual','Tanggal Konfirmasi','Metode Pembayaran','Garansi','Nama Pembeli','Nomor Pesanan','Harga Terjual','Potongan','Diterima Bersih','Keuntungan','Bukti'];const data=rows.map(x=>[x.kode,x.hackback?'HB':(x.tanggal_jual?'Sold':'Available'),x.tanggal_beli,x.jenis,x.harga_beli,x.info,x.kode_cadangan.join(' | '),x.metode_beli,x.toko,x.tempat,x.tanggal_jual,x.tanggal_konfirmasi,x.metode_bayar,x.garansi,x.pembeli,x.pesanan,x.harga_jual,x.potongan,x.diterima,x.keuntungan,x.bukti_status]);const csv=[headers,...data].map(r=>r.map(v=>`"${String(v??'').replaceAll('"','""')}"`).join(',')).join('\n');res.setHeader('Content-Type','text/csv; charset=utf-8');res.setHeader('Content-Disposition','attachment; filename="laporan-penjualan.csv"');res.send('\ufeff'+csv);}catch(e){res.status(500).json({error:e.message});}});
 
-app.get('/api/debug-version',(req,res)=>res.json({version:'MFI-BUKTI-FIX-V3',source:'index.js'}));
-app.get('*',(req,res)=>res.sendFile(path.join(process.cwd(),'public','index.html')));
-module.exports=app;
+const telegramHandler = require('./telegram');
+
+app.post('/api/telegram', (req, res) =>
+  telegramHandler(req, res, {
+    getPool: () => pool,
+    init,
+    settingsObj
+  })
+);
+
+// DEBUG VERSION
+app.get('/api/debug-version', (req, res) => {
+  res.json({
+    version: 'MFI-BUKTI-FIX-V3',
+    source: 'api/index.js',
+    timestamp: new Date().toISOString()
+  });
+});
+
+// FALLBACK WEBSITE HARUS PALING BAWAH
+app.get('*', (req, res) =>
+  res.sendFile(path.join(process.cwd(), 'public', 'index.html'))
+);
+
+module.exports = app;
