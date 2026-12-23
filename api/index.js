@@ -48,7 +48,20 @@ async function ensureSchema(){
     await pool.query(`CREATE TABLE IF NOT EXISTS sales(id SERIAL PRIMARY KEY, kode TEXT, tanggal_beli TEXT, jenis TEXT, harga_beli BIGINT DEFAULT 0, info TEXT, kode_cadangan JSONB DEFAULT '[]'::jsonb, metode_beli TEXT, tempat TEXT, tanggal_jual TEXT, tanggal_konfirmasi TEXT, metode_bayar TEXT, garansi INTEGER DEFAULT 0, pembeli TEXT, pesanan TEXT, harga_jual BIGINT DEFAULT 0, potongan BIGINT DEFAULT 0, diterima BIGINT DEFAULT 0, keuntungan BIGINT DEFAULT 0, hackback BOOLEAN DEFAULT FALSE, tanggal_hackback TEXT, bukti_status TEXT DEFAULT 'belum', created_at TIMESTAMPTZ DEFAULT NOW());`);
     await pool.query(`ALTER TABLE sales ADD COLUMN IF NOT EXISTS toko TEXT DEFAULT '';`);
     await pool.query(`ALTER TABLE sales ADD COLUMN IF NOT EXISTS bukti_status TEXT DEFAULT 'belum';`);
-    await pool.query(`UPDATE sales SET bukti_status='belum' WHERE bukti_status IS NULL OR bukti_status='' OR bukti_status NOT IN ('belum','screenshot','upload');`);
+    await pool.query(`
+  UPDATE sales
+  SET bukti_status = 'belum'
+  WHERE bukti_status IS NULL
+     OR bukti_status = ''
+     OR bukti_status NOT IN (
+       'belum',
+       'screenshot',
+       'upload',
+       'upload_itemku',
+       'upload_website',
+       'upload_website_itemku'
+     );
+`);
     await pool.query(`CREATE TABLE IF NOT EXISTS expenses(id SERIAL PRIMARY KEY, tanggal TEXT NOT NULL, jenis TEXT NOT NULL, keterangan TEXT DEFAULT '', jumlah BIGINT NOT NULL, toko TEXT DEFAULT '', created_at TIMESTAMPTZ DEFAULT NOW());`);
     await pool.query(`ALTER TABLE expenses ADD COLUMN IF NOT EXISTS toko TEXT DEFAULT '';`);
     const u=await pool.query('SELECT id FROM users WHERE username=$1',['admin']);
@@ -102,42 +115,85 @@ app.post('/api/toko',auth,async(req,res)=>{try{await init();const nama=String(re
 app.put('/api/toko/:id',auth,async(req,res)=>{try{await init();const nama=String(req.body.nama||'').trim();if(!nama)return res.status(400).json({error:'Nama toko wajib diisi'});const r=await pool.query('UPDATE stores SET nama=$1 WHERE id=$2 RETURNING id,nama',[nama,Number(req.params.id)]);if(!r.rowCount)return res.status(404).json({error:'Toko tidak ditemukan'});res.json({id:Number(r.rows[0].id),nama:r.rows[0].nama});}catch(e){res.status(400).json({error:e.code==='23505'?'Nama toko sudah ada':e.message});}});
 app.delete('/api/toko/:id',auth,async(req,res)=>{try{await init();await pool.query('DELETE FROM stores WHERE id=$1',[Number(req.params.id)]);res.json({ok:true});}catch(e){res.status(500).json({error:e.message});}});
 
-function mapSale(x){const bs=['belum','screenshot','upload'].includes(String(x.bukti_status))?String(x.bukti_status):'belum';return {...x,id:Number(x.id),toko:String(x.toko||''),harga_beli:Number(x.harga_beli)||0,harga_jual:Number(x.harga_jual)||0,potongan:Number(x.potongan)||0,diterima:Number(x.diterima)||0,keuntungan:Number(x.keuntungan)||0,garansi:Number(x.garansi)||0,bukti_status:bs,kode_cadangan:Array.isArray(x.kode_cadangan)?x.kode_cadangan:[]};}
-app.get('/api/sales',auth,async(req,res)=>{try{await init();const r=await pool.query('SELECT * FROM sales ORDER BY id DESC');const q=String(req.query.q||'').toLowerCase(),status=String(req.query.status||''),jenis=String(req.query.jenis||''),tempat=String(req.query.tempat||''),toko=String(req.query.toko||''),bukti=String(req.query.bukti||''),from=String(req.query.from||''),to=String(req.query.to||'');const rows=r.rows.map(mapSale).filter(x=>{const hay=[x.kode,x.jenis,x.info,...x.kode_cadangan,x.pembeli,x.pesanan,x.tempat,x.toko].join(' ').toLowerCase();const st=x.hackback?'HB':(x.tanggal_jual?'Sold':'Available');const d=x.hackback?(x.tanggal_hackback||x.tanggal_jual||''):(x.tanggal_jual||'');return(!q||hay.includes(q))&&(!status||status===st)&&(!jenis||jenis===x.jenis)&&(!tempat||tempat===x.tempat)&&(!toko||toko===x.toko)&&(!bukti||bukti===x.bukti_status)&&(!from||d>=from)&&(!to||d<=to);});res.json(rows);}catch(e){res.status(500).json({error:e.message});}});
-
-app.post('/api/sales',auth,async(req,res)=>{try{await init();const codes=cleanCodes(req.body.kode_cadangan),r=await pool.query(`INSERT INTO sales(kode,tanggal_beli,jenis,harga_beli,info,kode_cadangan,metode_beli) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id`,[String(req.body.kode||''),String(req.body.tanggal_beli||''),String(req.body.jenis||''),rupiahNumber(req.body.harga_beli),String(req.body.info||''),JSON.stringify(codes),String(req.body.metode_beli||'')]);res.json({id:Number(r.rows[0].id)});}catch(e){res.status(400).json({error:e.message});}});
-app.put('/api/sales/:id/account',auth,async(req,res)=>{try{await init();const codes=cleanCodes(req.body.kode_cadangan);const id=Number(req.params.id),r=await pool.query(`UPDATE sales SET kode=$1,tanggal_beli=$2,jenis=$3,harga_beli=$4,info=$5,kode_cadangan=$6,metode_beli=$7,keuntungan=GREATEST(0,diterima-$4) WHERE id=$8 RETURNING id`,[String(req.body.kode||''),String(req.body.tanggal_beli||''),String(req.body.jenis||''),rupiahNumber(req.body.harga_beli),String(req.body.info||''),JSON.stringify(codes),String(req.body.metode_beli||''),id]);if(!r.rowCount)return res.status(404).json({error:'Data tidak ditemukan'});res.json({ok:true});}catch(e){res.status(400).json({error:e.message});}});
-app.put('/api/sales/:id/penjualan',auth,async(req,res)=>{try{await init();const id=Number(req.params.id),s=(await pool.query('SELECT harga_beli FROM sales WHERE id=$1',[id])).rows[0];if(!s)return res.status(404).json({error:'Data tidak ditemukan'});const st=await settingsObj(),tempat=String(req.body.tempat||''),toko=String(req.body.toko||''),bayar=String(req.body.metode_bayar||''),tc=st.tempat.find(x=>x.nama===tempat),bc=st.metode_bayar.find(x=>x.nama===bayar),jual=rupiahNumber(req.body.harga_jual),pot=Math.round(jual*(Number(tc?.potongan)||0)/100),gar=Number(bc?.garansi)||0,dit=Math.max(0,jual-pot),unt=Math.max(0,dit-Number(s.harga_beli));await pool.query(`UPDATE sales SET tempat=$1,toko=$2,tanggal_jual=$3,tanggal_konfirmasi=$4,metode_bayar=$5,garansi=$6,pembeli=$7,pesanan=$8,harga_jual=$9,potongan=$10,diterima=$11,keuntungan=$12 WHERE id=$13`,[tempat,toko,String(req.body.tanggal_jual||''),String(req.body.tanggal_konfirmasi||''),bayar,gar,String(req.body.pembeli||''),String(req.body.pesanan||''),jual,pot,dit,unt,id]);res.json({ok:true,potongan:pot,garansi:gar});}catch(e){res.status(400).json({error:e.message});}});
-app.put('/api/sales/:id/bukti',auth,async(req,res)=>{try{await init();const id=Number(req.params.id),bukti=String(req.body.bukti_status||'belum');if(![
+const VALID_BUKTI_STATUS = [
   'belum',
   'screenshot',
   'upload',
   'upload_itemku',
   'upload_website',
   'upload_website_itemku'
-].includes(bukti)) {
-  return res.status(400).json({error:'Status bukti tidak valid'});
-}
-await pool.query(`
-  UPDATE sales
-  SET bukti_status='belum'
-  WHERE bukti_status IS NULL
-  OR bukti_status=''
-  OR bukti_status NOT IN (
-    'belum',
-    'screenshot',
-    'upload',
-    'upload_itemku',
-    'upload_website',
-    'upload_website_itemku'
-  );
-`);
+];
 
-await pool.query(`
-  UPDATE sales
-  SET bukti_status='upload_website'
-  WHERE bukti_status='upload';
-`);
+function mapSale(x) {
+  const raw = String(x.bukti_status || 'belum');
+  const bs = VALID_BUKTI_STATUS.includes(raw) ? raw : 'belum';
+
+  return {
+    ...x,
+    id: Number(x.id),
+    toko: String(x.toko || ''),
+    harga_beli: Number(x.harga_beli) || 0,
+    harga_jual: Number(x.harga_jual) || 0,
+    potongan: Number(x.potongan) || 0,
+    diterima: Number(x.diterima) || 0,
+    keuntungan: Number(x.keuntungan) || 0,
+    garansi: Number(x.garansi) || 0,
+    bukti_status: bs,
+    kode_cadangan: Array.isArray(x.kode_cadangan) ? x.kode_cadangan : []
+  };
+}
+app.get('/api/sales',auth,async(req,res)=>{try{await init();const r=await pool.query('SELECT * FROM sales ORDER BY id DESC');const q=String(req.query.q||'').toLowerCase(),status=String(req.query.status||''),jenis=String(req.query.jenis||''),tempat=String(req.query.tempat||''),toko=String(req.query.toko||''),bukti=String(req.query.bukti||''),from=String(req.query.from||''),to=String(req.query.to||'');const rows=r.rows.map(mapSale).filter(x=>{const hay=[x.kode,x.jenis,x.info,...x.kode_cadangan,x.pembeli,x.pesanan,x.tempat,x.toko].join(' ').toLowerCase();const st=x.hackback?'HB':(x.tanggal_jual?'Sold':'Available');const d=x.hackback?(x.tanggal_hackback||x.tanggal_jual||''):(x.tanggal_jual||'');return(!q||hay.includes(q))&&(!status||status===st)&&(!jenis||jenis===x.jenis)&&(!tempat||tempat===x.tempat)&&(!toko||toko===x.toko)&&(!bukti||bukti===x.bukti_status)&&(!from||d>=from)&&(!to||d<=to);});res.json(rows);}catch(e){res.status(500).json({error:e.message});}});
+
+app.post('/api/sales',auth,async(req,res)=>{try{await init();const codes=cleanCodes(req.body.kode_cadangan),r=await pool.query(`INSERT INTO sales(kode,tanggal_beli,jenis,harga_beli,info,kode_cadangan,metode_beli) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id`,[String(req.body.kode||''),String(req.body.tanggal_beli||''),String(req.body.jenis||''),rupiahNumber(req.body.harga_beli),String(req.body.info||''),JSON.stringify(codes),String(req.body.metode_beli||'')]);res.json({id:Number(r.rows[0].id)});}catch(e){res.status(400).json({error:e.message});}});
+app.put('/api/sales/:id/account',auth,async(req,res)=>{try{await init();const codes=cleanCodes(req.body.kode_cadangan);const id=Number(req.params.id),r=await pool.query(`UPDATE sales SET kode=$1,tanggal_beli=$2,jenis=$3,harga_beli=$4,info=$5,kode_cadangan=$6,metode_beli=$7,keuntungan=GREATEST(0,diterima-$4) WHERE id=$8 RETURNING id`,[String(req.body.kode||''),String(req.body.tanggal_beli||''),String(req.body.jenis||''),rupiahNumber(req.body.harga_beli),String(req.body.info||''),JSON.stringify(codes),String(req.body.metode_beli||''),id]);if(!r.rowCount)return res.status(404).json({error:'Data tidak ditemukan'});res.json({ok:true});}catch(e){res.status(400).json({error:e.message});}});
+app.put('/api/sales/:id/penjualan',auth,async(req,res)=>{try{await init();const id=Number(req.params.id),s=(await pool.query('SELECT harga_beli FROM sales WHERE id=$1',[id])).rows[0];if(!s)return res.status(404).json({error:'Data tidak ditemukan'});const st=await settingsObj(),tempat=String(req.body.tempat||''),toko=String(req.body.toko||''),bayar=String(req.body.metode_bayar||''),tc=st.tempat.find(x=>x.nama===tempat),bc=st.metode_bayar.find(x=>x.nama===bayar),jual=rupiahNumber(req.body.harga_jual),pot=Math.round(jual*(Number(tc?.potongan)||0)/100),gar=Number(bc?.garansi)||0,dit=Math.max(0,jual-pot),unt=Math.max(0,dit-Number(s.harga_beli));await pool.query(`UPDATE sales SET tempat=$1,toko=$2,tanggal_jual=$3,tanggal_konfirmasi=$4,metode_bayar=$5,garansi=$6,pembeli=$7,pesanan=$8,harga_jual=$9,potongan=$10,diterima=$11,keuntungan=$12 WHERE id=$13`,[tempat,toko,String(req.body.tanggal_jual||''),String(req.body.tanggal_konfirmasi||''),bayar,gar,String(req.body.pembeli||''),String(req.body.pesanan||''),jual,pot,dit,unt,id]);res.json({ok:true,potongan:pot,garansi:gar});}catch(e){res.status(400).json({error:e.message});}});
+app.put('/api/sales/:id/bukti', auth, async (req, res) => {
+  try {
+    await init();
+
+    const id = Number(req.params.id);
+    const bukti = String(req.body.bukti_status || 'belum');
+
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({
+        error: 'ID data tidak valid'
+      });
+    }
+
+    if (!VALID_BUKTI_STATUS.includes(bukti)) {
+      return res.status(400).json({
+        error: 'Status bukti tidak valid'
+      });
+    }
+
+    const result = await pool.query(
+      `UPDATE sales
+       SET bukti_status = $1
+       WHERE id = $2
+       RETURNING id, bukti_status`,
+      [bukti, id]
+    );
+
+    if (!result.rowCount) {
+      return res.status(404).json({
+        error: 'Data tidak ditemukan'
+      });
+    }
+
+    res.json({
+      ok: true,
+      id: Number(result.rows[0].id),
+      bukti_status: result.rows[0].bukti_status
+    });
+
+  } catch (e) {
+    console.error('Error update bukti:', e);
+
+    res.status(500).json({
+      error: e.message
+    });
+  }
+});
 app.put('/api/sales/:id/hackback',auth,async(req,res)=>{try{await init();const id=Number(req.params.id),enabled=Boolean(req.body.enabled);const d=enabled?(String(req.body.tanggal_hackback||'')||new Date().toISOString().slice(0,10)):'';const r=await pool.query('UPDATE sales SET hackback=$1,tanggal_hackback=$2 WHERE id=$3 RETURNING id',[enabled,d,id]);if(!r.rowCount)return res.status(404).json({error:'Data tidak ditemukan'});res.json({ok:true,hackback:enabled});}catch(e){res.status(500).json({error:e.message});}});
 app.put('/api/sales/:id/reset-penjualan',auth,async(req,res)=>{try{await init();const id=Number(req.params.id);const r=await pool.query(`UPDATE sales SET tempat='',toko='',tanggal_jual='',tanggal_konfirmasi='',metode_bayar='',garansi=0,pembeli='',pesanan='',harga_jual=0,potongan=0,diterima=0,keuntungan=0,hackback=FALSE,tanggal_hackback='' WHERE id=$1 RETURNING id`,[id]);if(!r.rowCount)return res.status(404).json({error:'Data tidak ditemukan'});res.json({ok:true});}catch(e){res.status(500).json({error:e.message});}});
 app.delete('/api/sales/:id',auth,async(req,res)=>{try{await init();await pool.query('DELETE FROM sales WHERE id=$1',[Number(req.params.id)]);res.json({ok:true});}catch(e){res.status(500).json({error:e.message});}});
