@@ -1124,6 +1124,11 @@ body.dark-mode .table tr:hover td.account-info-cell,body.dark-mode .table tr:hov
   }
 }
 </style>
+<style>
+.bukti-select.upload_itemku{background:#0e321f!important;color:#7ee6a4!important}
+.bukti-select.upload_website{background:#12345c!important;color:#93c5fd!important}
+.bukti-select.upload_website_itemku{background:#39215a!important;color:#e9d5ff!important}
+</style>
 </head>
 <body>
 <div id="login" class="login"><div class="loginbox"><div style="font-size:35px">🎮</div><h1>Login Admin</h1><p>Website Laporan Penjualan Akun</p><form onsubmit="login(event)"><input id="lu" placeholder="Username" value="" required><input id="lp" type="password" placeholder="Password" value="" required><button class="btn blue" style="width:100%;margin-top:8px">Masuk</button></form><div id="lerr" style="color:#dc2626;font-size:12px"></div></div></div>
@@ -1159,7 +1164,7 @@ body.dark-mode .table tr:hover td.account-info-cell,body.dark-mode .table tr:hov
     <div id="availableAccountValue" style="font-size:24px;font-weight:900;color:#38bdf8;margin-top:6px">—</div>
     <div style="font-size:11px;color:#64748b;margin-top:4px">Akumulasi harga beli akun yang belum terjual</div>
   </div>
-</div><div class="head"><div><h2>INFORMASI DETAIL AKUN & AKUN TERJUAL</h2></div><small id="count"></small></div><div class="toolbar"><input id="q" class="search" placeholder="🔎 Cari kode, email, kode cadangan, jenis, pembeli, nomor pesanan..." oninput="load()"><select id="fs" onchange="load()"><option value="">Semua Status</option><option>Sold</option><option>Available</option><option>HB</option></select><select id="fj" onchange="load()"><option value="">Semua Jenis</option></select><select id="ftoko" onchange="load()"><option value="">Semua Toko</option></select><select id="fb" onchange="load()"><option value="">Semua Bukti</option><option value="belum">🔴 Belum</option><option value="screenshot">🟡 Screenshot</option><option value="upload">🟢 Upload</option></select><label style="display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700">Dari <input id="dateFrom" type="date" onchange="load();stats()" style="padding:9px;border:1px solid #bcc8d4;border-radius:7px"></label><label style="display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700">Sampai <input id="dateTo" type="date" onchange="load();stats()" style="padding:9px;border:1px solid #bcc8d4;border-radius:7px"></label><button class="btn dark" type="button" onclick="clearDateFilter()">Reset Tanggal</button></div><div style="padding:10px 12px;background:#f8fafc;border-bottom:1px solid #d3dbe4;font-size:12px;font-weight:700">Filter tanggal penjualan: <span id="filterText">Semua tanggal</span></div><div class="tablewrap"><table class="table"><thead><tr><th>No</th><th>Status</th><th>Bukti</th><th>Kode Akun</th><th>Tanggal Beli</th><th>Jenis</th><th>Harga Beli</th><th>Informasi Akun</th><th>Kode Cadangan</th><th>Metode Beli</th><th>Toko</th><th>Tempat Jual</th><th>Tgl Terjual</th><th>Tgl Konfirmasi</th><th>Pembayaran</th><th>Garansi</th><th class="y">Pembeli</th><th class="y">No Pesanan</th><th class="y">Harga Jual</th><th class="y">Potongan</th><th class="y">Diterima</th><th class="y">Keuntungan</th><th>Aksi</th></tr></thead><tbody id="tbody"></tbody></table></div></section>
+</div><div class="head"><div><h2>INFORMASI DETAIL AKUN & AKUN TERJUAL</h2></div><small id="count"></small></div><div class="toolbar"><input id="q" class="search" placeholder="🔎 Cari kode, email, kode cadangan, jenis, pembeli, nomor pesanan..." oninput="load()"><select id="fs" onchange="load()"><option value="">Semua Status</option><option>Sold</option><option>Available</option><option>HB</option></select><select id="fj" onchange="load()"><option value="">Semua Jenis</option></select><select id="ftoko" onchange="load()"><option value="">Semua Toko</option></select><select id="fb" onchange="load()"><option value="">Semua Bukti</option><option value="belum">🔴 Belum</option><option value="screenshot">🟡 Screenshoot</option><option value="upload_itemku">🟢 Upload Itemku</option><option value="upload_website">🔵 Upload Website</option><option value="upload_website_itemku">🟣 Upload Website + Itemku</option></select><label style="display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700">Dari <input id="dateFrom" type="date" onchange="load();stats()" style="padding:9px;border:1px solid #bcc8d4;border-radius:7px"></label><label style="display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700">Sampai <input id="dateTo" type="date" onchange="load();stats()" style="padding:9px;border:1px solid #bcc8d4;border-radius:7px"></label><button class="btn dark" type="button" onclick="clearDateFilter()">Reset Tanggal</button></div><div style="padding:10px 12px;background:#f8fafc;border-bottom:1px solid #d3dbe4;font-size:12px;font-weight:700">Filter tanggal penjualan: <span id="filterText">Semua tanggal</span></div><div class="tablewrap"><table class="table"><thead><tr><th>No</th><th>Status</th><th>Bukti</th><th>Kode Akun</th><th>Tanggal Beli</th><th>Jenis</th><th>Harga Beli</th><th>Informasi Akun</th><th>Kode Cadangan</th><th>Metode Beli</th><th>Toko</th><th>Tempat Jual</th><th>Tgl Terjual</th><th>Tgl Konfirmasi</th><th>Pembayaran</th><th>Garansi</th><th class="y">Pembeli</th><th class="y">No Pesanan</th><th class="y">Harga Jual</th><th class="y">Potongan</th><th class="y">Diterima</th><th class="y">Keuntungan</th><th>Aksi</th></tr></thead><tbody id="tbody"></tbody></table></div></section>
 
 <section id="totalAkun" class="panel hidden">
 <div class="head">
@@ -1532,9 +1537,23 @@ window.scrollTo({top:0,left:0,behavior:'auto'});
 requestAnimationFrame(()=>window.scrollTo({top:0,left:0,behavior:'auto'}));
 if(t==='totalAkun')loadAccountTotals();if(t==='report')loadReport();if(t==='settings')loadSettings();if(t==='toko')loadToko();if(t==='expenses')loadExpenses();if(t==='database')loadDbStatus();if(t==='users')loadUsers();applyRoleUI();
 }
-function buktiSelect(x){const v=['belum','screenshot','upload'].includes(x.bukti_status)?x.bukti_status:'belum';const labels={belum:'🔴 Belum',screenshot:'🟡 Screenshot',upload:'🟢 Upload'};return `<select class="bukti-select ${v}" onchange="ubahBukti(${x.id},this)"><option value="belum" ${v==='belum'?'selected':''}>🔴 Belum</option><option value="screenshot" ${v==='screenshot'?'selected':''}>🟡 Screenshot</option><option value="upload" ${v==='upload'?'selected':''}>🟢 Upload</option></select>`}
+const daftarBukti = [
+  ['belum','🔴 Belum'],
+  ['screenshot','🟡 Screenshoot'],
+  ['upload_itemku','🟢 Upload Itemku'],
+  ['upload_website','🔵 Upload Website'],
+  ['upload_website_itemku','🟣 Upload Website + Itemku']
+];
+function normalisasiBukti(v){
+  v=String(v||'belum').trim().toLowerCase();
+  return v==='upload'?'upload_website':v;
+}
+function buktiSelect(x){
+  const v=normalisasiBukti(x.bukti_status);
+  return `<select class="bukti-select ${daftarBukti.some(([k])=>k===v)?v:'belum'}" onchange="ubahBukti(${x.id},this)">${daftarBukti.map(([k,l])=>`<option value="${k}" ${v===k?'selected':''}>${l}</option>`).join('')}</select>`;
+}
 async function ubahBukti(id,el){const old=el.value;try{await api('/api/sales/'+id+'/bukti',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({bukti_status:old})});el.className='bukti-select '+old;if(!$('fb')||!$('fb').value||$('fb').value===old){}else{await load()}}catch(e){await appAlert(e.message||'Gagal menyimpan status bukti');await load()}}
-async function load(){let p=new URLSearchParams({q:$('q').value,status:$('fs').value,jenis:$('fj').value,tempat:$('ftempat')?.value||'',toko:$('ftoko')?.value||'',bukti:$('fb')?.value||'',from:$('dateFrom').value,to:$('dateTo').value});let rows=await api('/api/sales?'+p);$('filterText').textContent=($('dateFrom').value||$('dateTo').value)?(($('dateFrom').value||'awal')+' s/d '+($('dateTo').value||'akhir')):'Semua tanggal';$('count').textContent=rows.length+' data';$('tbody').innerHTML=rows.length?rows.map((x,i)=>`<tr>
+async function load(){let p=new URLSearchParams({q:$('q').value,status:$('fs').value,jenis:$('fj').value,tempat:$('ftempat')?.value||'',toko:$('ftoko')?.value||'',bukti:'',from:$('dateFrom').value,to:$('dateTo').value});let rows=await api('/api/sales?'+p);const filterBukti=$('fb')?.value||'';if(filterBukti)rows=rows.filter(x=>normalisasiBukti(x.bukti_status)===filterBukti);$('filterText').textContent=($('dateFrom').value||$('dateTo').value)?(($('dateFrom').value||'awal')+' s/d '+($('dateTo').value||'akhir')):'Semua tanggal';$('count').textContent=rows.length+' data';$('tbody').innerHTML=rows.length?rows.map((x,i)=>`<tr>
 <td>${i+1}</td><td><span class="status ${x.hackback?'hb':(x.tanggal_jual?'sold':'avail')}">${x.hackback?'HB':(x.tanggal_jual?'Sold':'Available')}</span></td><td>${buktiSelect(x)}</td><td><b>${esc(x.kode)}</b></td><td>${esc(x.tanggal_beli)}</td><td>${esc(x.jenis)}</td><td class="money">${x.hackback?'-':''}${rp(x.harga_beli)}</td><td class="account-info-cell">${esc(x.info||'-')}</td><td class="backup-codes-cell">${(Array.isArray(x.kode_cadangan)?x.kode_cadangan:[x.kode_cadangan||'']).filter(Boolean).map((c,n)=>`<div><span>${n+1}.</span> <b>${esc(c)}</b></div>`).join('')||'-'}</td><td>${esc(x.metode_beli)}</td><td>${esc(x.toko||'-')}</td><td>${esc(x.tempat)}</td><td>${esc(x.tanggal_jual||'-')}</td><td>${esc(x.tanggal_konfirmasi||'-')}</td><td>${esc(x.metode_bayar)}</td><td>${x.garansi} hari</td><td>${esc(x.pembeli||'-')}</td><td>${esc(x.pesanan||'-')}</td><td class="money">${rp(x.harga_jual)}</td><td class="money">${rp(x.potongan)}</td><td class="money"><b>${rp(x.diterima)}</b></td><td class="money"><b style="color:${x.keuntungan>=0?'#15803d':'#dc2626'}">${rp(x.keuntungan)}</b></td><td><div class="action-row"><button class="btn blue mini edit-action" onclick='editAccount(${JSON.stringify(x)})'>Edit</button><button class="btn green mini sale-action" onclick='openSale(${JSON.stringify(x)})'>Penjualan</button><button class="btn reset-sale-btn mini" onclick="resetSaleData(${x.id},'${esc(x.kode)}')" ${(!x.tanggal_jual&&!x.hackback&&!Number(x.harga_jual))?'disabled':''}>↺ Reset</button><label class="hackback-action" title="Tandai akun sebagai Hackback"><input type="checkbox" ${x.hackback?'checked':''} onchange="toggleHackback(${x.id},this.checked)">HB</label><button class="btn red mini delete-action" onclick="del(${x.id})">Hapus</button></div></td></tr>`).join(''):'<tr><td colspan="22" style="text-align:center;padding:30px">Belum ada data</td></tr>'}
 async function loadAccountTotals(){
   const ids=['allAccountTotal','uploadAccountTotal','screenshotAccountTotal','belumAccountTotal','hbAccountTotal','soldAccountTotal'];
@@ -1547,13 +1566,13 @@ async function loadAccountTotals(){
     // Penanda HB dan SOLD mengikuti status yang dipakai tabel utama.
     const isHB=x=>x.hackback===true || x.hackback===1 || String(x.hackback).trim().toLowerCase()==='true';
     const isSold=x=>Boolean(String(x.tanggal_jual||'').trim()) && !isHB(x);
-    const bukti=x=>String(x.bukti_status||'belum').trim().toLowerCase();
+    const bukti=x=>normalisasiBukti(x.bukti_status);
 
     // Semua akun, tanpa pengecualian.
     const totalAll=accounts.length;
 
     // Upload hanya status Upload dan mengecualikan akun Sold serta HB.
-    const totalUpload=accounts.filter(x=>bukti(x)==='upload' && !isSold(x) && !isHB(x)).length;
+    const totalUpload=accounts.filter(x=>['upload_itemku','upload_website','upload_website_itemku'].includes(bukti(x)) && !isSold(x) && !isHB(x)).length;
 
     // Screenshot hanya berdasarkan status bukti Screenshot.
     const totalScreenshot=accounts.filter(x=>bukti(x)==='screenshot').length;
@@ -1707,7 +1726,7 @@ function editExpense(x){expenseEditId=x.id;if($('expenseToko'))$('expenseToko').
 function resetExpenseForm(){expenseEditId='';if($('expenseToko'))$('expenseToko').value='';$('expenseTanggal').value='';$('expenseJenis').value='';$('expenseKeterangan').value='';$('expenseJumlah').value=''}
 async function saveExpense(){const o={toko:$('expenseToko')?.value||'',tanggal:$('expenseTanggal').value,jenis:$('expenseJenis').value,keterangan:$('expenseKeterangan').value,jumlah:moneyValue($('expenseJumlah').value)};try{await api(expenseEditId?'/api/expenses/'+expenseEditId:'/api/expenses',{method:expenseEditId?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});await appAlert('Biaya berhasil disimpan');resetExpenseForm();await loadExpenses();if(!$('report').classList.contains('hidden'))await loadReport()}catch(e){await appAlert(e.message||'Gagal menyimpan biaya')}}
 async function deleteExpense(id){if(!await appConfirm('Hapus biaya ini?'))return;try{await api('/api/expenses/'+id,{method:'DELETE'});await loadExpenses();if(!$('report').classList.contains('hidden'))await loadReport()}catch(e){await appAlert(e.message||'Gagal menghapus biaya')}}
-function buktiLabel(v){return v==='upload'?'🟢 Upload':v==='screenshot'?'🟡 Screenshot':'🔴 Belum'}
+function buktiLabel(v){return (daftarBukti.find(([k])=>k===normalisasiBukti(v))||daftarBukti[0])[1]}
 async function exportExcel(){
   try{
     const p=new URLSearchParams({
