@@ -186,6 +186,7 @@ console.log('DEBUG STATUS BUKTI:', {
 });
     if (!statusValid.includes(bukti)) {
   return res.status(400).json({
+    debug_version: 'MFI-BUKTI-20261223-V2',
     error: 'Status bukti tidak valid',
     status_diterima: bukti,
     status_diizinkan: statusValid
