@@ -180,12 +180,12 @@ app.put('/api/sales/:id/bukti', auth, async (req, res) => {
     }
 
     if (!statusValid.includes(bukti)) {
-      return res.status(400).json({
-        error: 'Status bukti tidak valid',
-        status_diterima: bukti,
-        status_diizinkan: statusValid
-      });
-    }
+  return res.status(400).json({
+    error: 'Status bukti tidak valid',
+    status_diterima: bukti,
+    status_diizinkan: statusValid
+  });
+}
 
     const result = await pool.query(
       `UPDATE sales
